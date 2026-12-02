@@ -1,0 +1,15 @@
+[server]
+address = "127.0.0.1"
+port = 8500
+headless = true
+maxUploadSize = 256
+runOnSave = false
+fileWatcherType = "poll"
+[browser]
+gatherUsageStats = false
+[theme]
+base = "dark"
+primaryColor = "#ff4b62"
+backgroundColor = "#0e1117"
+secondaryBackgroundColor = "#25262f"
+textColor = "#f5f7fb"
