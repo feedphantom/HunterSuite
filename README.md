@@ -1,30 +1,30 @@
 # HunterSuite
 
-Panel local de control para APTHunter, InfoHunter, WatchHunter, DetectionHunter y CaseHunter. Incluye lanzador, buscador común, seguimiento del recolector, bandeja de envíos y copias restaurables. Interfaz español/inglés.
+Local control panel for APTHunter, InfoHunter, WatchHunter, DetectionHunter, and CaseHunter. Includes a launcher, shared search, collector monitoring, a delivery inbox, and restorable backups. Spanish/English interface.
 
-## Arranque
+## Startup
 
-Desde esta carpeta en PowerShell:
+From this folder in PowerShell:
 
 ```powershell
 .\run.ps1
 ```
 
-También puedes iniciar Streamlit directamente desde esta carpeta, con tu entorno virtual activado y las dependencias de `requirements.txt` instaladas:
+You can also start Streamlit directly from this folder, with your virtual environment activated and the dependencies from `requirements.txt` installed:
 
 ```shell
 streamlit run app.py --server.address 127.0.0.1 --server.port 8500
 ```
 
-Si el comando `streamlit` no está disponible, utiliza `python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8500`. Para instalar las dependencias en el entorno activo: `python -m pip install -r requirements.txt`.
+If the `streamlit` command is unavailable, use `python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8500`. To install dependencies in the active environment: `python -m pip install -r requirements.txt`.
 
-Abre http://127.0.0.1:8500. El lanzador instala sus propias dependencias en `.venv` si faltan. Requiere Python 3.11 o posterior; el panel se ha comprobado en Windows con Python 3.14. Puedes descargar solo HunterSuite: el panel puede descargar y preparar las otras aplicaciones al pulsar sus botones de inicio. El panel reconoce los entornos `.venv` y `venv` que ya existan. `HunterSuite.code-workspace`, incluido en el paquete completo, permite abrir los seis proyectos desde VS Code.
+Open http://127.0.0.1:8500. The launcher installs its own dependencies into `.venv` if needed. Requires Python 3.11 or later; the panel has been checked on Windows with Python 3.14. You can download only HunterSuite: the panel can download and prepare the other applications when you click their launch buttons. The panel recognizes existing `.venv` and `venv` environments. `HunterSuite.code-workspace`, included in the full package, lets you open all six projects in VS Code.
 
-## Descargar y preparar las aplicaciones
+## Downloading and preparing the applications
 
-Para descargar aplicaciones desde el panel, instala **Git**, mantenlo disponible en el `PATH` y utiliza una conexión a Internet. Cada aplicación se descarga desde su repositorio público:
+To download applications from the panel, install **Git**, keep it available on your `PATH`, and use an Internet connection. Each application is downloaded from its public repository:
 
-| Aplicación | Repositorio |
+| Application | Repository |
 |---|---|
 | APTHunter | https://github.com/feedphantom/APTHunter |
 | InfoHunter | https://github.com/feedphantom/InfoHunter |
@@ -32,17 +32,17 @@ Para descargar aplicaciones desde el panel, instala **Git**, mantenlo disponible
 | DetectionHunter | https://github.com/feedphantom/DetectionHunter |
 | CaseHunter | https://github.com/feedphantom/CaseHunter |
 
-En **Aplicaciones**, el panel muestra si cada herramienta está lista, sin descargar o necesita un entorno. **Descargar e iniciar** obtiene una aplicación ausente; **Preparar e iniciar** crea el entorno que falta; **Iniciar** usa el entorno ya preparado. Todos estos botones comprueban primero si la aplicación está abierta o su puerto está ocupado.
+Under **Applications**, the panel shows whether each tool is ready, not downloaded, or needs an environment. **Download and launch** fetches a missing application; **Prepare and launch** creates a missing environment; **Launch** uses the environment that is already prepared. Each of these buttons first checks whether the application is open or its port is occupied.
 
-**Preparar todas las aplicaciones** descarga y prepara las cinco sin abrirlas. **Preparar e iniciar todas** hace esos pasos y las inicia. Inspeccionar el estado o abrir el panel no realiza descargas. Durante cada preparación se muestran las etapas y los errores por aplicación.
+**Prepare all applications** downloads and prepares all five without opening them. **Prepare and launch all** performs those steps and starts them. Checking status or opening the panel does not trigger downloads. The steps and any errors for each application are shown during preparation.
 
-La descarga utiliza la rama predeterminada de cada repositorio, sea `main` o `master`, y publica la carpeta solo después de comprobar `app.py` y `requirements.txt`. Las carpetas existentes se conservan: no se hace `git pull` ni se reemplazan sus archivos. Una carpeta con el nombre de una aplicación pero sin su estructura esperada muestra un conflicto. Las aplicaciones se guardan junto a HunterSuite o bajo la raíz indicada mediante `HUNTER_SUITE_APPS_ROOT`.
+Downloads use each repository’s default branch, whether `main` or `master`, and publish the folder only after checking for `app.py` and `requirements.txt`. Existing folders are preserved: the panel does not run `git pull` or replace their files. A folder with an application’s name but without its expected structure is reported as a conflict. Applications are stored alongside HunterSuite or under the root specified by `HUNTER_SUITE_APPS_ROOT`.
 
-Cada entorno nuevo se crea en `.venv` con la versión de Python que está ejecutando HunterSuite, e instala únicamente su `requirements.txt`. Para que InfoHunter instale también theHarvester, inicia HunterSuite con **Python 3.14**. Las claves API se configuran después en la aplicación correspondiente. Los entornos existentes se reutilizan; una preparación interrumpida por el instalador se marca para poder reintentarla. Los registros de instalación están en `data/logs/install-<aplicación>.log` de HunterSuite.
+Each new environment is created in `.venv` using the Python version running HunterSuite, and installs only that application’s `requirements.txt`. For InfoHunter to also install theHarvester, start HunterSuite with **Python 3.14**. API keys are configured later in the relevant application. Existing environments are reused; an installation interrupted by the installer is marked so it can be retried. Installation logs are in HunterSuite’s `data/logs/install-<application>.log`.
 
-Los repositorios deben estar publicados y ser públicos para esta descarga sin autenticación. Antes de distribuir HunterSuite, publica las cinco aplicaciones actualizadas bajo los nombres de la tabla. El instalador no crea repositorios ni sube cambios a GitHub.
+Repositories must be published and public for these unauthenticated downloads. Before distributing HunterSuite, publish the five updated applications under the names in the table. The installer does not create repositories or upload changes to GitHub.
 
-En Linux/macOS, con Git y Python instalados, puedes iniciar el panel desde su carpeta con:
+On Linux/macOS, with Git and Python installed, you can start the panel from its folder with:
 
 ```bash
 python3 -m venv .venv
@@ -50,65 +50,67 @@ python3 -m venv .venv
 .venv/bin/python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8500
 ```
 
-| Componente | Puerto |
+| Component | Port |
 |---|---:|
-| HunterSuite, panel central | 8500 |
+| HunterSuite, central panel | 8500 |
 | APTHunter | 8501 |
 | InfoHunter | 8504 |
 | WatchHunter | 8510 |
 | DetectionHunter | 8511 |
 | CaseHunter | 8512 |
 
-El panel no modifica procesos que ya estén usando esos puertos. Para gestionarlos desde aquí, detén su ejecución anterior y pulsa Iniciar. En Windows, cada aplicación lanzada pertenece a un Job Object propio con nombre aleatorio: Detener termina ese grupo, nunca un proceso elegido únicamente por su PID. Un pequeño proceso contenedor mantiene el grupo disponible aunque se reinicie el panel. El panel y las herramientas escuchan en 127.0.0.1.
+The panel does not modify processes already using those ports. To manage them from here, stop their previous runs and click Launch. On Windows, each launched application belongs to its own randomly named Job Object: Stop terminates that group, never a process selected only by its PID. A small host process keeps the group available even if the panel restarts. The panel and tools listen on 127.0.0.1.
 
-Cada aplicación y el control del recolector reciben su propio entorno de ejecución: se antepone la carpeta `Scripts`/`bin` de su Python al `PATH`, se ajusta `VIRTUAL_ENV` y se elimina `PYTHONHOME` únicamente en el proceso hijo. Así, las herramientas instaladas en InfoHunter se resuelven desde su entorno aunque el panel use otro. El entorno del panel y el de la terminal no se modifican.
+Each application and the collector controller receive their own runtime environment: that application’s Python `Scripts`/`bin` folder is prepended to `PATH`, `VIRTUAL_ENV` is set, and `PYTHONHOME` is removed only in the child process. This lets tools installed in InfoHunter resolve from its environment even if the panel uses another one. The panel’s environment and the terminal’s environment are not modified.
 
-## Uso de las seis mejoras
+## Using the six features
 
-1. **Aplicaciones:** inicia, comprueba, abre y detén las herramientas disponibles. Se conserva un registro de los lanzamientos propios. Una aplicación iniciada desde una terminal externa se puede abrir mediante su enlace; su terminal sigue controlando la parada.
-2. **Buscador global:** actualiza el índice desde los datos locales y busca por nombre, dominio, IP, alias, CVE o texto. También llegan al índice los resultados publicados por las cinco herramientas. Se muestran hasta 200 resultados por consulta, con filtro por aplicación, enlaces a la fuente y al expediente. Si buscas una IP pública, aparece **Consultar reputación de esta IP en InfoHunter**: abre su sección de reputación con la dirección e idioma rellenados, sin lanzar la consulta automáticamente. Allí elige AbuseIPDB o RIPEstat y pulsa Consultar; inicia InfoHunter desde Aplicaciones si está detenido. Cero coincidencias locales significa que no hay datos guardados en las aplicaciones seleccionadas, no que la IP sea segura. Los PDFs se indexan por nombre, sin extraer su contenido. El índice es una proyección consultable: conserva observaciones conocidas hasta que se limpian o se borra su ámbito; los datos originales permanecen en cada herramienta.
-3. **Añadir al expediente:** crea primero un expediente en CaseHunter. En cualquiera de las cinco herramientas, selecciona el expediente desde el bloque Añadir al expediente y envía el resultado. Una cola SQLite guarda el bundle y su destino. CaseHunter importa los pendientes al abrir y mientras su interfaz permanece abierta, comprobando la bandeja cada cinco segundos. Cerrar CaseHunter deja los envíos pendientes guardados. La importación conserva IDs, fecha y procedencia, omite duplicados y empieza la valoración como no verificada. Un error queda visible y puede reintentarse desde Envíos.
-4. **Grafo de investigación:** abre la pestaña Grafo de CaseHunter para explorar entidades, hallazgos y vínculos. Selecciona nodos/aristas para inspeccionar confianza, fuente y evidencia. El grafo funciona localmente, permite filtrar/arrastrar/acercar y muestra hasta 240 nodos para conservar legibilidad. Las relaciones son datos del expediente o coincidencias documentadas, no atribuciones automáticas.
-5. **Vigilancia:** selecciona las fuentes e intervalo y pulsa Iniciar vigilancia. WatchHunter usa un proceso independiente, concesión SQLite, token y heartbeat; puede seguir consultando después de cerrar la pestaña o la interfaz. El intervalo mínimo es 60 segundos y el predeterminado 1800. Detener solicita una parada cooperativa: una consulta en curso finaliza antes de salir. No se crea un servicio ni una tarea al iniciar Windows. Tras apagar el equipo hay que volver a iniciar la vigilancia. La opción de demo prueba el flujo sin red.
-6. **Copias:** prepara un ZIP con instantáneas de SQLite y los PDFs completos de InfoHunter. La API de copia de SQLite incluye datos confirmados en WAL sin borrar diarios. Las bases se copian individualmente; no es una transacción global entre aplicaciones. Antes de restaurar, detén las cinco aplicaciones, el recolector programado y cualquier recolector CLI manual. La restauración verifica rutas, tamaños, hashes y bases antes de escribir, usa SQLite para las sustituciones y prepara recuperación por si falla un paso. Un fallo de recuperación conserva archivos `hunter-rollback-*` junto a las bases y muestra el error.
+1. **Applications:** Launch, check, open, and stop available tools. Launches started by the panel are tracked. An application started from an external terminal can be opened through its link; its terminal still controls stopping it.
+2. **Global search:** Refresh the index from local data and search by name, domain, IP, alias, CVE, or text. Results published by all five tools are also added to the index. Up to 200 results are shown per query, with an application filter and links to the source and case. When you search for a public IP, **Check this IP’s reputation in InfoHunter** appears; it opens the reputation section with the address and language filled in, without running the query automatically. Choose AbuseIPDB or RIPEstat there and click Query; start InfoHunter from Applications if it is stopped. Zero local matches means there is no data saved in the selected applications; it does not mean the IP is safe. PDFs are indexed by filename, without extracting their contents. The index is a searchable projection: it retains known observations until they are cleared or their scope is deleted; the original data remains in each tool.
+3. **Add to case:** First create a case in CaseHunter. In any of the five tools, select the case in the Add to case panel and send the result. A SQLite queue stores the bundle and its destination. CaseHunter imports pending items on startup and while its interface remains open, checking the inbox every five seconds. Closing CaseHunter leaves pending deliveries saved. Imports preserve IDs, dates, and provenance, skip duplicates, and start as unverified. Errors remain visible and can be retried from Deliveries.
+4. **Investigation graph:** Open the Graph tab in CaseHunter to explore entities, findings, and links. Select nodes/edges to inspect confidence, source, and evidence. The graph runs locally, supports filtering/dragging/zooming, and displays up to 240 nodes for readability. Relationships are case data or documented matches, not automatic attributions.
+5. **Monitoring:** Select sources and an interval, then click Start monitoring. WatchHunter uses an independent process, SQLite lease, token, and heartbeat; it can keep querying after the tab or interface is closed. The minimum interval is 60 seconds and the default is 1,800. Stop requests a cooperative shutdown: an in-progress query finishes before the worker exits. No service or task is created to run at Windows startup. After shutting down the computer, monitoring must be started again. The demo option tests the workflow offline.
+6. **Backups:** Create a ZIP with SQLite snapshots and complete InfoHunter PDFs. SQLite’s backup API includes committed data in the WAL without deleting journal files. Databases are copied individually; this is not a global transaction across applications. Before restoring, stop all five applications, the scheduled collector, and any manually run CLI collector. Restoration validates paths, sizes, hashes, and databases before writing, uses SQLite for replacements, and prepares recovery in case a step fails. If recovery fails, `hunter-rollback-*` files are retained beside the databases and the error is displayed.
 
-Para gestionar la vigilancia, utiliza preferentemente la sección Vigilancia del panel central. También puede iniciarse desde WatchHunter: su trabajador se separa del grupo de la interfaz y continúa aunque esta se detenga. Si una política de Windows impide esa separación, se muestra un error y se indica iniciarlo desde el panel central; no se presenta como activa una vigilancia ligada a la interfaz.
+To manage monitoring, use the central panel’s Monitoring section when possible. It can also be started from WatchHunter: its worker is detached from the interface’s process group and continues even if the interface stops. If a Windows policy prevents this separation, an error is shown with instructions to start it from the central panel; monitoring is not reported as active while tied to the interface.
 
-## Fuentes OSINT ampliadas
+## Expanded OSINT sources
 
-| Herramienta | Integraciones nuevas | Alcance |
+| Tool | New integrations | Scope |
 |---|---|---|
-| APTHunter | MISP Galaxy Ransomware; CERT-EU Threat Intelligence RSS | Catálogo de familias/grupos y referencias; avisos consultados bajo demanda |
-| InfoHunter | Google DNS-over-HTTPS; API pública de usuarios GitHub; RIPEstat; AbuseIPDB | DNS, perfiles públicos y sección de reputación de IPs |
-| WatchHunter | CISA Advisories; CERT Polska; NCSC UK Reports; INCIBE-CERT; JPCERT/CC | Cinco feeds oficiales adicionales, nueve fuentes en total |
-| DetectionHunter | CIRCL Hashlookup; RIPEstat Network Info; AbuseIPDB | Metadatos de hashes, prefijo/ASN y reputación comunitaria de IPs |
-| CaseHunter | CIRCL Hashlookup; RIPEstat Network Info; AbuseIPDB | Consultas explícitas desde entidades y guardado de evidencia con fuente/fecha |
+| APTHunter | MISP Galaxy Ransomware; CERT-EU Threat Intelligence RSS | Family/group catalog and references; advisories queried on demand |
+| InfoHunter | Google DNS-over-HTTPS; public GitHub user API; RIPEstat; AbuseIPDB | DNS, public profiles, and an IP reputation section |
+| WatchHunter | CISA Advisories; CERT Polska; NCSC UK Reports; INCIBE-CERT; JPCERT/CC | Five additional official feeds, nine sources total |
+| DetectionHunter | CIRCL Hashlookup; RIPEstat Network Info; AbuseIPDB | Hash metadata, prefix/ASN, and community IP reputation |
+| CaseHunter | CIRCL Hashlookup; RIPEstat Network Info; AbuseIPDB | Explicit queries from entities and evidence saved with source/date |
 
-AbuseIPDB requiere una API key: en InfoHunter se guarda desde **Configuración**; en DetectionHunter y CaseHunter puede introducirse para la sesión o configurarse mediante `ABUSEIPDB_API_KEY` antes de iniciarlos. Las demás integraciones de esta tabla funcionan sin clave. Los servicios preexistentes de InfoHunter mantienen su configuración. La consulta de un indicador solo envía ese valor al proveedor seleccionado al pulsar el botón. RIPEstat aporta contexto de enrutamiento y CIRCL metadatos de archivos conocidos; AbuseIPDB aporta reputación comunitaria, no atribución. No se visitan URLs contenidas en indicadores ni se ejecutan comandos de registros.
+AbuseIPDB requires an API key: in InfoHunter, save it under **Settings**; in DetectionHunter and CaseHunter, enter it for the session or set `ABUSEIPDB_API_KEY` before starting them. The other integrations in this table work without a key. InfoHunter’s existing services retain their configuration. An indicator query sends only that value to the selected provider when you click the button. RIPEstat provides routing context and CIRCL provides metadata about known files; AbuseIPDB provides community reputation, not attribution. URLs contained in indicators are not visited, and record commands are not executed.
 
-Cada adaptador aplica límites de respuesta, espera y registros, TLS verificado y errores por fuente. Se muestran los fallos sin sustituirlos por datos ficticios. Las ventanas RSS y los 100 registros recientes de Ransomwhere no garantizan un histórico completo. Las referencias primarias y formatos están documentados en el README de cada herramienta.
+Each adapter applies response, timeout, and log limits, verifies TLS, and reports errors by source. Failures are shown and are not replaced with fictional data. RSS windows and Ransomwhere’s 100 recent records do not guarantee complete history. Primary references and formats are documented in each tool’s README.
 
-## Datos y copias
+## Data and backups
 
-`HUNTER_SUITE_DIR` cambia la carpeta compartida; usa una ruta absoluta y el mismo valor en todas las aplicaciones. El valor predeterminado es `HunterSuite/data` junto a las cinco carpetas. `HUNTER_SUITE_APPS_ROOT` cambia la carpeta raíz que busca el panel. Las variables `WATCHHUNTER_DATA_DIR`, `DETECTIONHUNTER_DATA_DIR` y `CASEHUNTER_DATA_DIR` permiten ubicar las bases originales. El panel resuelve rutas relativas respecto al proyecto correspondiente; para ejecutar desde terminales distintas conviene usar rutas absolutas.
+`HUNTER_SUITE_DIR` changes the shared folder; use an absolute path and the same value in all applications. The default is `HunterSuite/data` beside the five application folders. `HUNTER_SUITE_APPS_ROOT` changes the root folder the panel searches. The `WATCHHUNTER_DATA_DIR`, `DETECTIONHUNTER_DATA_DIR`, and `CASEHUNTER_DATA_DIR` variables can relocate the original databases. The panel resolves relative paths against the corresponding project; use absolute paths when running from different terminals.
 
-El intercambio y el buscador residen en `data/exchange.sqlite3`; los procesos propios en `data/processes.json`; los logs de lanzamiento en `data/logs`. Las bases, entornos, logs, secretos y archivos de datos están excluidos de Git. La copia de datos incluye:
+The exchange and search index are in `data/exchange.sqlite3`; panel-launched processes are recorded in `data/processes.json`; launch logs are in `data/logs`. Databases, environments, logs, secrets, and data files are excluded from Git. The data backup includes:
 
-- `CaseHunter/casehunter.db`: expedientes, entidades, vínculos, hallazgos y notas.
-- `WatchHunter/watchhunter.db`: objetivos, observaciones, revisión e historial de consultas.
-- `DetectionHunter/history.sqlite3`: historial de hallazgos minimizados.
-- `HunterSuite/exchange.sqlite3`: índice, directorio de expedientes y envíos.
-- Hasta 1000 PDFs completos de `InfoHunter/reports`.
+- `CaseHunter/casehunter.db`: cases, entities, links, findings, and notes.
+- `WatchHunter/watchhunter.db`: targets, observations, reviews, and query history.
+- `DetectionHunter/history.sqlite3`: minimized finding history.
+- `HunterSuite/exchange.sqlite3`: index, case directory, and deliveries.
+- Up to 1,000 complete PDFs from `InfoHunter/reports`.
 
-Las copias excluyen archivos `.env` y de configuración de claves API, configuración de procesos, concesiones/PIDs del recolector, archivos de logs de origen y entornos Python. El contenido de informes y evidencias guardadas se conserva íntegro. El catálogo ATT&CK y el código se conservan con sus repositorios o el paquete de código. No se restauran automáticamente archivos de secretos ni rutas de otro equipo. Máximo 256 MiB de ZIP, 512 MiB de contenido y 25 MiB por PDF. Solo se sustituyen los miembros incluidos; los demás datos permanecen. El archivo debe mantenerse bajo el control de quien realizó la investigación: los checksums comprueban integridad, no autentican al remitente.
+Backups exclude `.env` and API key configuration files, process configuration, collector leases/PIDs, source log files, and Python environments. Saved reports and evidence are retained in full. The ATT&CK catalog and code are kept with their repositories or the code package. Secret files and paths from another computer are not automatically restored. Maximums: 256 MiB for the ZIP, 512 MiB of contents, and 25 MiB per PDF. Only included members are replaced; other data remains unchanged. The archive must stay under the control of the person who conducted the investigation: checksums verify integrity but do not authenticate the sender.
 
-## Desarrollo y validación
+## Development and validation
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -q
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Las pruebas usan temporales y mocks para fuentes externas. Cubren cola, aislamiento y reintentos, índices, interfaz ES/EN, snapshots WAL, PDF, restauración, rollback y control de procesos. Una prueba Windows abre una instancia de demostración en un puerto libre y la detiene por su Job Object, verificando que un PID ajeno queda intacto.
+Tests use temporary directories and mocks for external sources. They cover the queue, isolation and retries, indexes, Spanish/English UI, WAL snapshots, PDFs, restoration, rollback, and process control. A Windows test opens a demo instance on a free port and stops it through its Job Object, verifying that an unrelated PID remains untouched.
 
-Las cinco herramientas conservan su independencia y llevan copias vendorizadas de `hunter_common.py` y `hunter_bridge.py`. No importan código de un repositorio hermano. El panel lee instantáneas locales para reconstruir el índice; la comunicación de resultados usa `hunter.bundle/v1`.
+The five tools remain independent and include vendored copies of `hunter_common.py` and `hunter_bridge.py`. They do not import code from sibling repositories. The panel reads local snapshots to rebuild the index; result exchange uses `hunter.bundle/v1`.
+
+
