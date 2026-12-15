@@ -55,9 +55,9 @@ def check() -> list[str]:
     ok.append("01-watchhunter-feed.xml: RSS OK, 2 items (1 matching, 1 unrelated)")
 
     events = [json.loads(line) for line in
-              (DEMO / "04-detectionhunter-events.jsonl").read_text().splitlines() if line.strip()]
+              (DEMO / "04-detectionhunter-events.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     indicators = [line.strip() for line in
-                  (DEMO / "04-indicators.txt").read_text().splitlines()
+                  (DEMO / "04-indicators.txt").read_text(encoding="utf-8").splitlines()
                   if line.strip() and not line.startswith("#")]
     if indicators != [DOMAIN, IP]:
         raise ValueError(f"unexpected indicators: {indicators}")
@@ -71,17 +71,17 @@ def check() -> list[str]:
     if evidence.get("watch_priority") != "high" or not isinstance(
             evidence.get("relevance_score"), int):
         raise ValueError("WatchHunter bundle lacks priority/relevance score evidence")
-    scoring = json.loads((DEMO / "01-watchhunter-scoring.json").read_text())
+    scoring = json.loads((DEMO / "01-watchhunter-scoring.json").read_text(encoding="utf-8"))
     if scoring["sources"] != ["demo", "demo-mirror"] or scoring["score"]["total"] != 90:
         raise ValueError("unexpected WatchHunter scoring artifact")
     ok.append("01 scoring: high priority, grouped across 2 fictional sources, score 90")
 
-    diff = json.loads((DEMO / "02-attack-diff.json").read_text())
+    diff = json.loads((DEMO / "02-attack-diff.json").read_text(encoding="utf-8"))
     if diff["totals"] != {"added": 2, "removed": 1, "changed": 1}:
         raise ValueError(f"unexpected ATT&CK diff totals: {diff['totals']}")
     ok.append("02 ATT&CK diff: 2 added, 1 removed, 1 changed (synthetic snapshots)")
 
-    cross = json.loads((DEMO / "03-infohunter-cross-enrichment.json").read_text())
+    cross = json.loads((DEMO / "03-infohunter-cross-enrichment.json").read_text(encoding="utf-8"))
     mentions = cross["prior_mentions"]
     if cross["entity"] != DOMAIN or not any(
             m["producer"] == "WatchHunter" and m["match"] == "entity" for m in mentions):
@@ -92,15 +92,15 @@ def check() -> list[str]:
     if len(rules) != 5:
         raise ValueError(f"expected 5 Sigma rules, found {len(rules)}")
     for rule in rules:
-        text = rule.read_text()
+        text = rule.read_text(encoding="utf-8")
         for needle in ('status: "experimental"', "detection:", "condition:"):
             if needle not in text:
                 raise ValueError(f"{rule.name}: missing {needle}")
-    if not any(DOMAIN in rule.read_text() for rule in rules):
+    if not any(DOMAIN in rule.read_text(encoding="utf-8") for rule in rules):
         raise ValueError("no Sigma rule mentions the demo domain")
     ok.append("04 Sigma: 5 experimental rules generated from the demo findings")
 
-    report = (DEMO / "05-casehunter-report.html").read_text()
+    report = (DEMO / "05-casehunter-report.html").read_text(encoding="utf-8")
     for needle in ("DEMO · Acme Gateway", "Findings (9)", DOMAIN, "Unverified",
                    "@media print"):
         if needle not in report:
