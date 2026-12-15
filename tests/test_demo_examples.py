@@ -16,7 +16,7 @@ def load_validator():
 class DemoExamplesTests(unittest.TestCase):
     def test_demo_artifacts_validate(self):
         lines = load_validator().check()
-        self.assertGreaterEqual(len(lines), 6)
+        self.assertGreaterEqual(len(lines), 13)
 
     def test_demo_readme_exists(self):
         self.assertTrue((DEMO / "README.md").is_file())

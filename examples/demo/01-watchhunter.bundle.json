@@ -1,7 +1,7 @@
 {
   "schema": "hunter.bundle/v1",
   "producer": "WatchHunter",
-  "exported_at": "2026-12-15T11:07:22+00:00",
+  "exported_at": "2026-12-15T12:51:25+00:00",
   "findings": [
     {
       "id": "watchhunter:a2c451d1c7985a3246f72c7667575a04134ae1eb52e1d1c9d8902defe3a023b5:1",
@@ -9,7 +9,7 @@
       "summary": "DATOS FICTICIOS / FICTIONAL DATA. Simulated advisory: a fictional phishing lure impersonating Acme Gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (TEST-NET-1, documentation range). No real vulnerability, victim, actor or attribution is asserted. Aviso simulado: un señuelo ficticio de phishing que suplanta a Acme Gateway apunta a gateway.example.test, que en este ejercicio resuelve a 192.0.2.42 (TEST-NET-1, rango de documentación). No se afirma ninguna vulnerabilidad, víctima, actor ni atribución real.",
       "source": "demo",
       "source_url": "https://example.com/demo/hunter-advisory-001",
-      "observed_at": "2026-12-15T11:07:22+00:00",
+      "observed_at": "2026-12-15T12:51:25+00:00",
       "event_at": "2026-01-15T09:00:00+00:00",
       "entity_values": [
         "Acme Gateway",
@@ -20,9 +20,14 @@
       "evidence": {
         "adapter": "rss",
         "feed_id": "hunter-demo-001",
-        "severity_note": "Informational unless an analyst validates impact",
         "demo": true,
+        "severity_note": "Informational unless an analyst validates impact",
         "watch_rule": "DEMO · Acme Gateway",
+        "watch_priority": "high",
+        "relevance_score": 65,
+        "corroborating_sources": [
+          "demo"
+        ],
         "matches": [
           {
             "term": "Acme Gateway",
@@ -41,8 +46,8 @@
           }
         ],
         "status": "pending",
-        "first_seen": "2026-12-15T11:07:22+00:00",
-        "last_seen": "2026-12-15T11:07:22+00:00",
+        "first_seen": "2026-12-15T12:51:25+00:00",
+        "last_seen": "2026-12-15T12:51:25+00:00",
         "collection_scope": "Public feed snapshot; not a complete historical archive"
       }
     }
