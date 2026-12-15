@@ -1,6 +1,22 @@
 # HunterSuite
 
+[![Tests](https://github.com/feedphantom/HunterSuite/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/feedphantom/HunterSuite/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Local control panel for APTHunter, InfoHunter, WatchHunter, DetectionHunter, and CaseHunter. Includes a launcher, shared search, collector monitoring, a delivery inbox, and restorable backups. Spanish/English interface.
+
+![HunterSuite control panel](assets/huntersuite-overview.png)
+
+## Part of the Hunter suite
+
+HunterSuite is one of six local-first CTI tools that exchange findings as `hunter.bundle/v1` bundles. The rest of the suite:
+
+- [WatchHunter](https://github.com/feedphantom/WatchHunter) — public-source monitoring and alerts
+- [APTHunter](https://github.com/feedphantom/APTHunter) — MITRE ATT&CK group and technique context
+- [InfoHunter](https://github.com/feedphantom/InfoHunter) — on-demand OSINT for domains, emails and usernames
+- [DetectionHunter](https://github.com/feedphantom/DetectionHunter) — Windows/Sysmon log review and indicator matching
+- [CaseHunter](https://github.com/feedphantom/CaseHunter) — local investigation cases and evidence
+
+See the [`examples/demo/`](examples/demo/README.md) for a synthetic case that walks through all six tools.
 
 ## Startup
 
@@ -119,5 +135,9 @@ The five tools remain independent and include vendored copies of `hunter_common.
 [`examples/demo/`](examples/demo/README.md) contains a synthetic, offline
 case that walks through all six tools (WatchHunter alert → APTHunter ATT&CK
 context → InfoHunter OSINT → DetectionHunter log findings → CaseHunter case),
-with real `hunter.bundle/v1` artifacts and a bilingual walkthrough.
+with real `hunter.bundle/v1` artifacts and an English walkthrough.
 Validate it with `python examples/demo/validate_demo.py`.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
