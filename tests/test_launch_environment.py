@@ -32,7 +32,7 @@ class LaunchEnvironmentTests(unittest.TestCase):
                         self.assertNotIn("PYTHONHOME", child)
                         self.assertEqual(child["PYTHONUTF8"], "1")
                         self.assertEqual(child["HTTPS_PROXY"], parent["HTTPS_PROXY"])
-                        self.assertEqual(child["HUNTER_SUITE_DIR"], parent["HUNTER_SUITE_DIR"])
+                        self.assertEqual(child["HUNTER_SUITE_DIR"], str((root / "suite").resolve()))
                         # Check only synthetic values, never dump the real environment.
                         for name, value in parent.items():
                             self.assertEqual(os.environ[name], value)

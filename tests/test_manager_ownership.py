@@ -100,11 +100,15 @@ class ManagerOwnershipTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_scheduler_control_timeout_becomes_visible_error(self):
-        with patch.object(manager.subprocess, "run", side_effect=subprocess.TimeoutExpired("scheduler", 30)):
+        with patch.object(manager, "interpreter", return_value=Path(sys.executable)), patch.object(manager.subprocess, "run", side_effect=subprocess.TimeoutExpired("scheduler", 30)):
             with self.assertRaisesRegex(ValueError, "actualiza el estado"):
                 manager.watcher("status")
 
     def test_real_job_survives_start_command_and_stop_ignores_stored_pid(self):
+        try:
+            manager.interpreter("WatchHunter")
+        except ValueError:
+            self.skipTest("WatchHunter environment is not installed beside HunterSuite")
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]

@@ -62,7 +62,7 @@ class InstallerTests(unittest.TestCase):
         progress = Mock()
         state = installer.prepare("InfoHunter", progress=progress)
         self.assertTrue(state["ready"])
-        self.assertEqual(state["path"], str(self.base / "InfoHunter"))
+        self.assertEqual(state["path"], str((self.base / "InfoHunter").resolve()))
         self.assertFalse((self.base / "InfoHunter" / ".venv" / installer.PENDING).exists())
         self.assertEqual(len(self.run.call_args_list), 3)
         clone, venv, pip = self.run.call_args_list
