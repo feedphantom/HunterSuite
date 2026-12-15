@@ -1,0 +1,184 @@
+{
+  "schema": "hunter.bundle/v1",
+  "producer": "DetectionHunter",
+  "exported_at": "2026-12-15T11:07:22+00:00",
+  "findings": [
+    {
+      "id": "dh-a83c598dd45fc51de7c3",
+      "title": "Coincidencia exacta de indicador",
+      "title_en": "Exact indicator match",
+      "summary": "Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.",
+      "severity": "medium",
+      "kind": "ioc_match",
+      "source": "DetectionHunter",
+      "source_url": "",
+      "observed_at": "2026-12-15T11:07:22+00:00",
+      "event_at": "2026-01-15T10:02:00+00:00",
+      "entity_values": [
+        "gateway.example.test"
+      ],
+      "rule_id": "IOC",
+      "computer": "DEMO-PC",
+      "event_id": 22,
+      "event_index": 3,
+      "source_file": "04-detectionhunter-events.jsonl",
+      "evidence": {
+        "matched_field": "query_name",
+        "explanation": "Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.",
+        "event": {
+          "event_id": 22,
+          "provider": "Microsoft-Windows-Sysmon",
+          "timestamp": "2026-01-15T10:02:00Z",
+          "computer": "DEMO-PC",
+          "image": "C:\\Program Files\\Demo\\browser.exe",
+          "query_name": "gateway.example.test"
+        },
+        "attack_url": ""
+      }
+    },
+    {
+      "id": "dh-cbb12b3e59fc9d44b4ad",
+      "title": "Coincidencia exacta de indicador",
+      "title_en": "Exact indicator match",
+      "summary": "Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.",
+      "severity": "medium",
+      "kind": "ioc_match",
+      "source": "DetectionHunter",
+      "source_url": "",
+      "observed_at": "2026-12-15T11:07:22+00:00",
+      "event_at": "2026-01-15T10:03:00+00:00",
+      "entity_values": [
+        "192.0.2.42"
+      ],
+      "rule_id": "IOC",
+      "computer": "DEMO-PC",
+      "event_id": 3,
+      "event_index": 4,
+      "source_file": "04-detectionhunter-events.jsonl",
+      "evidence": {
+        "matched_field": "destination_ip",
+        "explanation": "Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.",
+        "event": {
+          "event_id": 3,
+          "provider": "Microsoft-Windows-Sysmon",
+          "timestamp": "2026-01-15T10:03:00Z",
+          "computer": "DEMO-PC",
+          "image": "C:\\Program Files\\Demo\\browser.exe",
+          "destination_ip": "192.0.2.42",
+          "destination_hostname": "gateway.example.test"
+        },
+        "attack_url": ""
+      }
+    },
+    {
+      "id": "dh-0ebbed3e0b872c1d1b8c",
+      "title": "Coincidencia exacta de indicador",
+      "title_en": "Exact indicator match",
+      "summary": "Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.",
+      "severity": "medium",
+      "kind": "ioc_match",
+      "source": "DetectionHunter",
+      "source_url": "",
+      "observed_at": "2026-12-15T11:07:22+00:00",
+      "event_at": "2026-01-15T10:03:00+00:00",
+      "entity_values": [
+        "gateway.example.test"
+      ],
+      "rule_id": "IOC",
+      "computer": "DEMO-PC",
+      "event_id": 3,
+      "event_index": 4,
+      "source_file": "04-detectionhunter-events.jsonl",
+      "evidence": {
+        "matched_field": "destination_hostname",
+        "explanation": "Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.",
+        "event": {
+          "event_id": 3,
+          "provider": "Microsoft-Windows-Sysmon",
+          "timestamp": "2026-01-15T10:03:00Z",
+          "computer": "DEMO-PC",
+          "image": "C:\\Program Files\\Demo\\browser.exe",
+          "destination_ip": "192.0.2.42",
+          "destination_hostname": "gateway.example.test"
+        },
+        "attack_url": ""
+      }
+    },
+    {
+      "id": "dh-e6cab5c6fe3f8ba00ed7",
+      "title": "PowerShell con comando codificado",
+      "title_en": "Encoded PowerShell command",
+      "summary": "command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.",
+      "severity": "medium",
+      "kind": "hypothesis",
+      "source": "DetectionHunter",
+      "source_url": "",
+      "observed_at": "2026-12-15T11:07:22+00:00",
+      "event_at": "2026-01-15T10:04:00+00:00",
+      "entity_values": [],
+      "rule_id": "DH-001",
+      "computer": "DEMO-PC",
+      "event_id": 1,
+      "event_index": 5,
+      "source_file": "04-detectionhunter-events.jsonl",
+      "evidence": {
+        "matched_field": "command_line",
+        "explanation": "command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.",
+        "event": {
+          "event_id": 1,
+          "provider": "Microsoft-Windows-Sysmon",
+          "timestamp": "2026-01-15T10:04:00Z",
+          "computer": "DEMO-PC",
+          "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "parent_image": "C:\\Program Files\\Microsoft Office\\WINWORD.EXE",
+          "command_line": "powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEQARQBNAE8AJwA="
+        },
+        "attack_url": "https://attack.mitre.org/techniques/T1059/001/"
+      }
+    },
+    {
+      "id": "dh-443df5ab6f4f1ea0ebd9",
+      "title": "Office inicia intérprete o utilidad de ejecución",
+      "title_en": "Office starts an interpreter or execution utility",
+      "summary": "parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.",
+      "severity": "high",
+      "kind": "hypothesis",
+      "source": "DetectionHunter",
+      "source_url": "",
+      "observed_at": "2026-12-15T11:07:22+00:00",
+      "event_at": "2026-01-15T10:04:00+00:00",
+      "entity_values": [],
+      "rule_id": "DH-003",
+      "computer": "DEMO-PC",
+      "event_id": 1,
+      "event_index": 5,
+      "source_file": "04-detectionhunter-events.jsonl",
+      "evidence": {
+        "matched_field": "parent_image + image",
+        "explanation": "parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.",
+        "event": {
+          "event_id": 1,
+          "provider": "Microsoft-Windows-Sysmon",
+          "timestamp": "2026-01-15T10:04:00Z",
+          "computer": "DEMO-PC",
+          "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "parent_image": "C:\\Program Files\\Microsoft Office\\WINWORD.EXE",
+          "command_line": "powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEQARQBNAE8AJwA="
+        },
+        "attack_url": "https://attack.mitre.org/techniques/T1204/002/"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "type": "domain",
+      "value": "gateway.example.test",
+      "label": "DetectionHunter input indicator"
+    },
+    {
+      "type": "ip",
+      "value": "192.0.2.42",
+      "label": "DetectionHunter input indicator"
+    }
+  ]
+}
