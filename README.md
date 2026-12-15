@@ -4,6 +4,8 @@
 
 Local control panel for APTHunter, InfoHunter, WatchHunter, DetectionHunter, and CaseHunter. Includes a launcher, shared search, collector monitoring, a delivery inbox, and restorable backups. Spanish/English interface.
 
+![HunterSuite control panel](assets/huntersuite-overview.png)
+
 ## Part of the Hunter suite
 
 HunterSuite is one of six local-first CTI tools that exchange findings as `hunter.bundle/v1` bundles. The rest of the suite:
