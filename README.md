@@ -135,7 +135,11 @@ The five tools remain independent and include vendored copies of `hunter_common.
 [`examples/demo/`](examples/demo/README.md) contains a synthetic, offline
 case that walks through all six tools (WatchHunter alert → APTHunter ATT&CK
 context → InfoHunter OSINT → DetectionHunter log findings → CaseHunter case),
-with real `hunter.bundle/v1` artifacts and an English walkthrough.
+with real `hunter.bundle/v1` artifacts and an English walkthrough. It also
+shows the newer features: WatchHunter priority/scoring and cross-source
+grouping, the APTHunter ATT&CK snapshot diff, InfoHunter prior-mention
+cross-enrichment, DetectionHunter Sigma rule drafts, and the printable
+CaseHunter case report.
 Validate it with `python examples/demo/validate_demo.py`.
 
 ## License

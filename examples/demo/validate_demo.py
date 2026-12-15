@@ -65,6 +65,49 @@ def check() -> list[str]:
     if DOMAIN not in blob or IP not in blob:
         raise ValueError("demo events do not contain both indicators")
     ok.append(f"04 events/indicators: {len(events)} Sysmon-style events, indicators {indicators}")
+
+    # New-feature artifacts, each generated with the owning tool's real code.
+    evidence = bundles["WatchHunter"]["findings"][0]["evidence"]
+    if evidence.get("watch_priority") != "high" or not isinstance(
+            evidence.get("relevance_score"), int):
+        raise ValueError("WatchHunter bundle lacks priority/relevance score evidence")
+    scoring = json.loads((DEMO / "01-watchhunter-scoring.json").read_text())
+    if scoring["sources"] != ["demo", "demo-mirror"] or scoring["score"]["total"] != 90:
+        raise ValueError("unexpected WatchHunter scoring artifact")
+    ok.append("01 scoring: high priority, grouped across 2 fictional sources, score 90")
+
+    diff = json.loads((DEMO / "02-attack-diff.json").read_text())
+    if diff["totals"] != {"added": 2, "removed": 1, "changed": 1}:
+        raise ValueError(f"unexpected ATT&CK diff totals: {diff['totals']}")
+    ok.append("02 ATT&CK diff: 2 added, 1 removed, 1 changed (synthetic snapshots)")
+
+    cross = json.loads((DEMO / "03-infohunter-cross-enrichment.json").read_text())
+    mentions = cross["prior_mentions"]
+    if cross["entity"] != DOMAIN or not any(
+            m["producer"] == "WatchHunter" and m["match"] == "entity" for m in mentions):
+        raise ValueError("cross-enrichment artifact lacks the WatchHunter prior mention")
+    ok.append("03 cross-enrichment: InfoHunter finds the prior WatchHunter mention")
+
+    rules = sorted((DEMO / "04-sigma-rules").glob("*.yml"))
+    if len(rules) != 5:
+        raise ValueError(f"expected 5 Sigma rules, found {len(rules)}")
+    for rule in rules:
+        text = rule.read_text()
+        for needle in ('status: "experimental"', "detection:", "condition:"):
+            if needle not in text:
+                raise ValueError(f"{rule.name}: missing {needle}")
+    if not any(DOMAIN in rule.read_text() for rule in rules):
+        raise ValueError("no Sigma rule mentions the demo domain")
+    ok.append("04 Sigma: 5 experimental rules generated from the demo findings")
+
+    report = (DEMO / "05-casehunter-report.html").read_text()
+    for needle in ("DEMO · Acme Gateway", "Findings (9)", DOMAIN, "Unverified",
+                   "@media print"):
+        if needle not in report:
+            raise ValueError(f"case report missing {needle!r}")
+    if "<script" in report:
+        raise ValueError("case report must not contain scripts")
+    ok.append("05 case report: HTML with 9 findings, unverified marks, print CSS")
     return ok
 
 
