@@ -114,3 +114,10 @@ Tests use temporary directories and mocks for external sources. They cover the q
 The five tools remain independent and include vendored copies of `hunter_common.py` and `hunter_bridge.py`. They do not import code from sibling repositories. The panel reads local snapshots to rebuild the index; result exchange uses `hunter.bundle/v1`.
 
 
+## End-to-end demo
+
+[`examples/demo/`](examples/demo/README.md) contains a synthetic, offline
+case that walks through all six tools (WatchHunter alert → APTHunter ATT&CK
+context → InfoHunter OSINT → DetectionHunter log findings → CaseHunter case),
+with real `hunter.bundle/v1` artifacts and a bilingual walkthrough.
+Validate it with `python examples/demo/validate_demo.py`.

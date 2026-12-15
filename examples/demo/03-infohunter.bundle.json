@@ -1,0 +1,63 @@
+{
+  "schema": "hunter.bundle/v1",
+  "producer": "InfoHunter",
+  "exported_at": "2026-12-15T11:07:22+00:00",
+  "findings": [
+    {
+      "id": "osint:a9f2841a3e68cf0b89a45f475a25cc5bcef9465f1ae11b128c80478378deee2a",
+      "title": "dns · gateway.example.test",
+      "summary": "Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.",
+      "source": "dns",
+      "source_url": "https://www.dnspython.org",
+      "observed_at": "2026-01-15T09:45:00+00:00",
+      "event_at": "",
+      "entity_values": [
+        "gateway.example.test"
+      ],
+      "severity": "info",
+      "kind": "osint-reference",
+      "evidence": {
+        "search_type": "Dominio",
+        "state": "success",
+        "data": {
+          "synthetic": true,
+          "A": [
+            "192.0.2.42"
+          ],
+          "note": "DEMO fixture: invented DNS answer in TEST-NET-1 documentation range; not a real lookup."
+        }
+      }
+    },
+    {
+      "id": "osint:1a4877f934531fc37c5d767d643c0846cec40fe337f30a53302f042c480d6ff0",
+      "title": "whois · gateway.example.test",
+      "summary": "Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.",
+      "source": "whois",
+      "source_url": "https://lookup.icann.org",
+      "observed_at": "2026-01-15T09:45:00+00:00",
+      "event_at": "",
+      "entity_values": [
+        "gateway.example.test"
+      ],
+      "severity": "info",
+      "kind": "osint-reference",
+      "evidence": {
+        "search_type": "Dominio",
+        "state": "success",
+        "data": {
+          "synthetic": true,
+          "registrar": "DEMO Registrar (fictional)",
+          "created": "2026-01-10",
+          "note": "DEMO fixture: invented registration data for training; not a real lookup."
+        }
+      }
+    }
+  ],
+  "entities": [
+    {
+      "type": "domain",
+      "value": "gateway.example.test",
+      "label": "gateway.example.test"
+    }
+  ]
+}

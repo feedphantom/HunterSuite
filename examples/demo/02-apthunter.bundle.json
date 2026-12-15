@@ -1,0 +1,48 @@
+{
+  "schema": "hunter.bundle/v1",
+  "producer": "APTHunter",
+  "exported_at": "2026-12-15T11:07:22+00:00",
+  "findings": [
+    {
+      "id": "attack-group:SYNTHETIC-001",
+      "title": "DEMO Synthetic Actor",
+      "summary": "DEMO: fictional actor invented for the Hunter suite end-to-end demo. Techniques T1566 (Phishing) and T1071.001 (Web Protocols) are generic MITRE ATT&CK references used as training context only; no real group, campaign or attribution is asserted. / Actor ficticio inventado para la demo; las tecnicas son referencias genericas de MITRE ATT&CK como contexto de formacion, sin atribucion real.",
+      "source": "MITRE ATT&CK",
+      "source_url": "https://example.com/demo/synthetic-actor",
+      "observed_at": "2026-01-15T09:30:00+00:00",
+      "event_at": "",
+      "severity": "info",
+      "kind": "threat-group-reference",
+      "entity_values": [
+        "DEMO Synthetic Actor",
+        "Fictional training actor"
+      ],
+      "evidence": {
+        "id": "SYNTHETIC-001",
+        "aliases": [
+          "Fictional training actor"
+        ],
+        "techniques": [
+          {
+            "id": "T1566",
+            "name": "Phishing"
+          },
+          {
+            "id": "T1071.001",
+            "name": "Application Layer Protocol: Web Protocols"
+          }
+        ],
+        "malware": [],
+        "tools": [],
+        "campaigns": []
+      }
+    }
+  ],
+  "entities": [
+    {
+      "type": "threat-actor",
+      "value": "DEMO Synthetic Actor",
+      "label": "DEMO Synthetic Actor"
+    }
+  ]
+}

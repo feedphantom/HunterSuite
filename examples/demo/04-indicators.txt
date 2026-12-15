@@ -1,0 +1,4 @@
+# DEMO synthetic indicators; do not resolve or contact them.
+# Indicadores sintéticos de la DEMO; no los resuelvas ni contactes con ellos.
+gateway.example.test
+192.0.2.42
