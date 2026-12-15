@@ -17,7 +17,10 @@ class SchedulerJobIsolationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.scope = Path(self.temp.name)
         self.watch = app_root("WatchHunter")
-        self.python = interpreter("WatchHunter")
+        try:
+            self.python = interpreter("WatchHunter")
+        except ValueError:
+            self.skipTest("WatchHunter environment is not installed beside HunterSuite")
         self.env = {**os.environ, "HUNTER_SUITE_DIR": str(self.scope / "suite"), "WATCHHUNTER_DATA_DIR": str(self.scope / "watch"), "PYTHONUTF8": "1"}
         self.env.pop("HUNTER_SUITE_MANAGED_JOB_NAME", None)
         self.job = None

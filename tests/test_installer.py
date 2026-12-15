@@ -62,7 +62,7 @@ class InstallerTests(unittest.TestCase):
         progress = Mock()
         state = installer.prepare("InfoHunter", progress=progress)
         self.assertTrue(state["ready"])
-        self.assertEqual(state["path"], str(self.base / "InfoHunter"))
+        self.assertEqual(state["path"], str((self.base / "InfoHunter").resolve()))
         self.assertFalse((self.base / "InfoHunter" / ".venv" / installer.PENDING).exists())
         self.assertEqual(len(self.run.call_args_list), 3)
         clone, venv, pip = self.run.call_args_list
@@ -75,7 +75,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(clone.kwargs["env"]["GCM_INTERACTIVE"], "Never")
         self.assertEqual(clone.kwargs["env"]["GIT_ASKPASS"], "")
         self.assertEqual(venv.args[0][1:3], ["-m", "venv"])
-        python = self.base / "InfoHunter" / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        python = (self.base / "InfoHunter" / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")).resolve()
         self.assertEqual(pip.args[0][:5], [str(python), "-m", "pip", "install", "-r"])
         self.assertEqual(pip.kwargs["env"]["VIRTUAL_ENV"], str(python.parent.parent))
         self.assertIsInstance(clone.kwargs["lock_fd"], int)
