@@ -1,4 +1,4 @@
-"""Explicit, local-first preparation of the five fixed Hunter repositories."""
+"""Explicit, local-first preparation of the six fixed Hunter repositories."""
 from __future__ import annotations
 
 from contextlib import contextmanager

@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from huntersuite import installer
+from huntersuite.config import APPS
 
 
 class InstallerTests(unittest.TestCase):
@@ -47,6 +48,15 @@ class InstallerTests(unittest.TestCase):
             (checkout / "requirements.txt").write_text("# fixture dependencies", encoding="utf-8")
         elif command[1:3] == ["-m", "venv"]:
             self.make_python(Path(command[-1]))
+
+    def test_reversehunter_is_registered_for_download_and_launch(self):
+        self.assertEqual(APPS['ReverseHunter'], 8513)
+        self.assertEqual(len(set(APPS.values())), len(APPS), 'Suite ports must stay unique')
+        self.assertEqual(installer.APP_REPOSITORIES['ReverseHunter'],
+                         'https://github.com/feedphantom/ReverseHunter.git')
+        state = installer.installation_status('ReverseHunter')
+        self.assertEqual(state['state'], 'missing')
+        self.assertTrue(state['path'].endswith('ReverseHunter'))
 
     def test_ready_local_checkout_never_downloads_or_runs_pip(self):
         target = self.source(ready=True)

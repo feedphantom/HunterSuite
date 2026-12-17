@@ -65,7 +65,7 @@ def _copy_sqlite(source,destination):
 def create_backup() -> bytes:
     contents=io.BytesIO()
     manifest={"schema":"hunter.backup/v1","created_at":utc_now(),"files":[],
-              "scope":"Independent SQLite snapshots and completed InfoHunter PDFs; no API keys, raw logs or process leases"}
+              "scope":"Independent SQLite snapshots and completed InfoHunter PDFs; ReverseHunter has no database of its own, so its findings are covered only through the shared exchange database (index and case deliveries) and CaseHunter once delivered; analysed samples and downloaded-only bundles are not copied; no API keys, raw logs or process leases"}
     with tempfile.TemporaryDirectory(prefix="hunter-backup-") as temp:
         with zipfile.ZipFile(contents,"w",compression=zipfile.ZIP_DEFLATED) as archive:
             total=0

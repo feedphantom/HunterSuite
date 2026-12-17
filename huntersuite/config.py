@@ -4,7 +4,10 @@ import os
 from pathlib import Path
 from hunter_bridge import suite_data_dir
 
-APPS = {"APTHunter":8501,"InfoHunter":8504,"WatchHunter":8510,"DetectionHunter":8511,"CaseHunter":8512}
+APPS = {"APTHunter":8501,"InfoHunter":8504,"WatchHunter":8510,"DetectionHunter":8511,"ReverseHunter":8513,"CaseHunter":8512}
+# ReverseHunter keeps no database of its own: its findings persist only in
+# the shared exchange index/deliveries (and in CaseHunter once delivered),
+# so it has no DATABASES entry and no separate backup member.
 DATABASES = {"WatchHunter":"watchhunter.db","DetectionHunter":"history.sqlite3","CaseHunter":"casehunter.db"}
 
 
