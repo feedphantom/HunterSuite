@@ -146,6 +146,38 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(bridge.search_index('private content'), [])
         self.assertEqual(bridge.search_index('ignored.txt'), [])
 
+    def test_reverse_index_rebuilt_from_case_deliveries_without_a_local_database(self):
+        # ReverseHunter is stateless: no database/reports folder exists, so
+        # refresh must recover its findings from delivery bundle copies only.
+        self.assertFalse((self.root / 'apps' / 'ReverseHunter').exists())
+        bridge.upsert_cases([{'id': 'case-reverse', 'title': 'Synthetic reverse case', 'status': 'open'}])
+        bundle = make_bundle('ReverseHunter', [
+            {**finding('rh-triage', 'Static triage: demo.exe'), 'kind': 'static_triage',
+             'entity_values': ['gateway.example.test', '192.0.2.42'],
+             'evidence': {'executed': False, 'synthetic': True}},
+            {**finding('rh-cap', 'Capability lead: injection (T1055)'), 'kind': 'capability',
+             'evidence': {'technique': 'T1055', 'synthetic': True}},
+        ])
+        bridge.queue_bundle(bundle, 'case-reverse')
+        self.assertEqual(len(bridge.search_index('gateway.example.test', ['ReverseHunter'])), 1)
+        # Clearing the index is recoverable for delivered bundles...
+        bridge.remove_search_items('ReverseHunter')
+        self.assertEqual(bridge.search_index('', ['ReverseHunter']), [])
+        self.assertEqual(catalog._reverse(), 2)
+        self.assertEqual({row['id'] for row in bridge.search_index('', ['ReverseHunter'])},
+                         {'rh-triage', 'rh-cap'})
+        # ...idempotently, and a damaged delivery does not block the rest.
+        with bridge.connect() as database:
+            database.execute("UPDATE deliveries SET bundle='{broken' WHERE producer='ReverseHunter'")
+        bridge.remove_search_items('ReverseHunter')
+        self.assertEqual(catalog._reverse(), 0)
+        self.assertEqual(bridge.search_index('', ['ReverseHunter']), [])
+
+    def test_refresh_reports_reverse_even_without_any_delivery(self):
+        result = {row['app']: row for row in catalog.refresh_index()}
+        self.assertEqual(set(result), set(APPS))
+        self.assertEqual(result['ReverseHunter'], {'app': 'ReverseHunter', 'records': 0, 'status': 'ok'})
+
     def test_refresh_isolates_corrupt_source_and_keeps_other_local_results(self):
         path = app_root('APTHunter') / 'data' / 'enterprise-attack.json'
         path.parent.mkdir(parents=True)

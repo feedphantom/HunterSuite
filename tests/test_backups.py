@@ -207,6 +207,22 @@ class BackupTests(unittest.TestCase):
                 backups.restore_backup(raw, confirm=True)
         self.assert_all_changed_targets_survive()
 
+    def test_reverse_has_no_backup_member_but_its_port_blocks_restore(self):
+        # Stateless tool: no ReverseHunter/... member, and the manifest scope
+        # says its findings ride only in the exchange database, samples excluded.
+        self.assertFalse(any(name.startswith('ReverseHunter/') for name in backup_targets()))
+        raw = backups.create_backup()
+        manifest = backups.inspect_backup(raw)
+        self.assertIn('ReverseHunter has no database of its own', manifest['scope'])
+        self.assertIn('analysed samples', manifest['scope'])
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            self.assertFalse(any(name.startswith('ReverseHunter/') for name in archive.namelist()))
+        self.change_all_targets()
+        with patch.object(backups.manager, 'port_busy', side_effect=lambda port: port == APPS['ReverseHunter']), patch.object(backups.manager, 'active_writers', return_value=[], create=True):
+            with self.assertRaisesRegex(ValueError, 'ReverseHunter'):
+                backups.restore_backup(raw, confirm=True)
+        self.assert_all_changed_targets_survive()
+
     def test_restore_blocks_fresh_active_collector_lease_without_launching_worker(self):
         raw = backups.create_backup()
         self.change_all_targets()
