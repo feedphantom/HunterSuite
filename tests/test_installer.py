@@ -120,7 +120,9 @@ class InstallerTests(unittest.TestCase):
             self.fake_run(command, **kwargs)
         self.run.side_effect = fail_pinned
         progress = Mock()
-        state = installer.prepare("InfoHunter", progress=progress)
+        unpublished = {**pinned("InfoHunter"), "tag_published": False}
+        with patch("huntersuite.installer.pinned", return_value=unpublished):
+            state = installer.prepare("InfoHunter", progress=progress)
         self.assertTrue(state["ready"])
         clones = [c for c in calls if "clone" in c]
         self.assertEqual(len(clones), 2)

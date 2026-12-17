@@ -3,10 +3,19 @@
 All notable changes to HunterSuite are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-See `RELEASING.md` for how a release is cut; no tag or GitHub Release has
-been published yet.
+See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
+
+### Changed
+
+- All six pinned tool tags are now published (InfoHunter v0.2.0,
+  APTHunter v0.2.0, DetectionHunter v1.1.0, WatchHunter v1.1.0,
+  CaseHunter v1.1.0, ReverseHunter v0.2.0, released 2026-12-17), so
+  `suite_versions.json` flips every entry to `tag_published: true`
+  after re-running the end-to-end demo against the pinned
+  combination. Installs now clone the pinned tag or fail; the
+  default-branch fallback no longer applies to these pins.
 
 ## [0.2.0] - 2026-12-17
 
