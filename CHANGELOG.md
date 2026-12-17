@@ -10,6 +10,22 @@ been published yet.
 
 ### Added
 
+- Pinned known-good suite combination: `suite_versions.json` pins one
+  version per tool (each repository's current `VERSION` baseline) and the
+  installer clones that `v<version>` tag instead of the moving default
+  branch, verifying the checkout's `VERSION` against the pin. No pinned
+  tag is published yet (`tag_published: false` for all six), so installs
+  currently fall back to the default branch with an explicit warning and
+  a `.hunter-install.json` record in the checkout; that fallback is
+  labelled as not the pinned/tested combination in the panel. Once a tag
+  is marked published, a failed pinned clone is an error, never a silent
+  fallback. Existing folders are still preserved and never upgraded.
+- Demo case report re-exported with CaseHunter's real code after importing
+  all five demo bundles, so `examples/demo/05-casehunter-report.html` now
+  shows the final 16 findings including the ReverseHunter step (it
+  previously stopped at 9). Importing that bundle needs the CaseHunter
+  entity-type fix for `hash_*`/`registry_key`/`mutex`.
+
 - Versioned-release groundwork: `VERSION`, this changelog and
   `RELEASING.md`, so HunterSuite can pin known-good combinations of the
   suite once tags are published.

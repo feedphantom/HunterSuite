@@ -37,8 +37,10 @@ the pull request that introduced it.
    `## [X.Y.Z]` changelog section verbatim as the notes. Never move
    or reuse a published tag; a mistake means a new patch release.
 5. After publishing, update HunterSuite's pinned known-good suite
-   combination to this version and re-run its end-to-end demo before
-   announcing the combination as tested.
+   combination (`suite_versions.json`: version, tag and
+   `tag_published: true`) to this version and re-run its end-to-end demo
+   before announcing the combination as tested. Until that flip, the
+   installer honestly falls back to the default branch with a warning.
 
 ## Shared code
 

@@ -120,13 +120,13 @@ def check() -> list[str]:
               "executed=false, T1055/T1547.001/T1622/T1497.003 leads; demo total 16 findings")
 
     report = (DEMO / "05-casehunter-report.html").read_text(encoding="utf-8")
-    for needle in ("DEMO · Acme Gateway", "Findings (9)", DOMAIN, "Unverified",
-                   "@media print"):
+    for needle in ("DEMO · Acme Gateway", "Findings (16)", DOMAIN, "Unverified",
+                   "ReverseHunter", "demo.exe", "@media print"):
         if needle not in report:
             raise ValueError(f"case report missing {needle!r}")
     if "<script" in report:
         raise ValueError("case report must not contain scripts")
-    ok.append("05 case report: HTML with 9 findings (before the ReverseHunter step), unverified marks, print CSS")
+    ok.append("05 case report: HTML with all 16 findings (including the ReverseHunter step), unverified marks, print CSS")
     return ok
 
 
