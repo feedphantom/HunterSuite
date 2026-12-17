@@ -8,6 +8,8 @@ been published yet.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 
 - Pinned known-good suite combination: `suite_versions.json` pins one
@@ -42,6 +44,21 @@ been published yet.
   helpers), with `shared_code_manifest.json` back to `canonical`
   for both files. No behaviour change beyond the sidebar entry and
   the newly available bridge helpers.
+
+### Changed
+
+- Dependencies updated through Dependabot's python-minor-and-patch
+  group (PR #8), including streamlit 1.50 -> 1.68.
+- Pinned suite combination in `suite_versions.json` updated to the
+  tools' release versions, already merged to each repository's `main`:
+  InfoHunter 0.2.0, APTHunter 0.2.0, DetectionHunter 1.1.0,
+  WatchHunter 1.1.0, CaseHunter 1.1.0 and ReverseHunter 0.2.0. Their
+  `v<version>` tags are not published yet, so `tag_published` stays
+  `false` for all six and installs keep falling back to the default
+  branch with an explicit warning (not the pinned/tested combination)
+  until the tags and GitHub Releases are created in the GitHub web UI;
+  only then flip `tag_published` to `true` and re-run the end-to-end
+  demo against the combination.
 
 ## [0.1.0] - baseline (not yet tagged)
 
