@@ -1,0 +1,69 @@
+{
+  "demo": true,
+  "note": "Synthetic mini-snapshots (not MITRE data) diffed with APTHunter attack_snapshot_diff: 1 technique and 1 tool added, 1 malware removed, actor description changed.",
+  "has_previous": true,
+  "types": {
+    "intrusion-set": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "id": "intrusion-set--demo",
+          "type": "intrusion-set",
+          "name": "DEMO Synthetic Actor",
+          "attack_id": "G9999",
+          "previous_name": "DEMO Synthetic Actor",
+          "changed_fields": [
+            "description"
+          ]
+        }
+      ]
+    },
+    "attack-pattern": {
+      "added": [
+        {
+          "id": "attack-pattern--t1071",
+          "type": "attack-pattern",
+          "name": "Web Protocols",
+          "attack_id": "T1071.001"
+        }
+      ],
+      "removed": [],
+      "changed": []
+    },
+    "malware": {
+      "added": [],
+      "removed": [
+        {
+          "id": "malware--old",
+          "type": "malware",
+          "name": "DEMO Old Loader",
+          "attack_id": "S9998"
+        }
+      ],
+      "changed": []
+    },
+    "tool": {
+      "added": [
+        {
+          "id": "tool--demo",
+          "type": "tool",
+          "name": "DEMO Fictional Tool",
+          "attack_id": "S9999"
+        }
+      ],
+      "removed": [],
+      "changed": []
+    },
+    "campaign": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    }
+  },
+  "totals": {
+    "added": 2,
+    "removed": 1,
+    "changed": 1
+  }
+}

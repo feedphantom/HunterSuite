@@ -6,23 +6,30 @@ network: a fictional alert about **Acme Gateway** and the domain
 through WatchHunter, gets ATT&CK context, simulated OSINT enrichment and log
 detection, and ends up as a case in CaseHunter. Everything is invented: no
 real vulnerability, victim, actor or attribution. Estimated time:
-**10–15 minutes**.
+**15–20 minutes**.
 
 ## Artifacts
 
 | Step | File | What it is |
 |---|---|---|
 | 1 WatchHunter | `01-watchhunter-feed.xml` | Fictional RSS feed (1 matching, 1 unrelated item) |
-| 1 WatchHunter | `01-watchhunter.bundle.json` | `hunter.bundle/v1` bundle exported from the alert |
+| 1 WatchHunter | `01-watchhunter.bundle.json` | `hunter.bundle/v1` bundle exported from the alert (high priority + relevance score in evidence) |
+| 1 WatchHunter | `01-watchhunter-scoring.json` | Same story grouped across 2 fictional sources, score breakdown |
 | 2 APTHunter | `02-apthunter.bundle.json` | Fictional actor + generic techniques T1566 and T1071.001 |
+| 2 APTHunter | `02-attack-diff.json` | ATT&CK snapshot diff over synthetic mini-snapshots |
 | 3 InfoHunter | `03-infohunter.bundle.json` | Synthetic DNS/WHOIS results for the domain |
+| 3 InfoHunter | `03-infohunter-cross-enrichment.json` | Prior-mention lookup: the domain was already seen by WatchHunter |
 | 4 DetectionHunter | `04-detectionhunter-events.jsonl` + `04-indicators.txt` | 5 Sysmon-style events + indicators |
 | 4 DetectionHunter | `04-detectionhunter.bundle.json` | Expected findings (5) |
+| 4 DetectionHunter | `04-sigma-rules/*.yml` | 5 experimental Sigma rules generated from those findings |
+| 5 CaseHunter | `05-casehunter-report.html` | Printable case report generated from the imported bundles |
 | — | `validate_demo.py` | Validates every artifact offline |
 
 The bundles were generated with each tool's real code (`export_alerts`,
 `groups_bundle`, `analysis_bundle`, `analyze` + `results_bundle`), not
-hand-written.
+hand-written. So were the new-feature artifacts: `group_alerts` scoring,
+`attack_snapshot_diff`, `find_prior_mentions` over a temporary suite index,
+`sigma_rules`, and CaseHunter `export_html` after importing the bundles.
 
 ## Walkthrough
 
@@ -33,32 +40,53 @@ hand-written.
 1. **WatchHunter (2 min).** On the Summary page, "Load offline demo" uses
    WatchHunter's own fictional feed (equivalent to
    `01-watchhunter-feed.xml`) with the "DEMO · Acme" rule: it fires 1 alert
-   and the unrelated item does not alert. Export/send the alert to a case,
-   or use `01-watchhunter.bundle.json` directly. The lesson: a match is a
+   and the unrelated item does not alert. Give the rule **high priority**:
+   the alert gets a relevance score (priority, matched field, recency,
+   corroboration) that orders your review queue — it is not a severity.
+   `01-watchhunter-scoring.json` shows the same fictional story arriving
+   from a second fictional source and being grouped into one row scoring
+   90. Export/send the alert to a case, or use
+   `01-watchhunter.bundle.json` directly (its evidence carries
+   `watch_priority` and `relevance_score`). The lesson: a match is a
    mention, not a confirmation.
 2. **APTHunter (2 min).** The demo actor is fictional and is not in MITRE;
    in the UI, look up the real techniques **T1566** (Phishing) and
    **T1071.001** (Web Protocols) to see the ATT&CK context an analyst would
    attach. The `02-apthunter.bundle.json` bundle is that context already
-   packaged, with no attribution.
+   packaged, with no attribution. Then open the **Changes** tab idea:
+   when APTHunter downloads a newer ATT&CK snapshot it diffs it against
+   the previous one. `02-attack-diff.json` is that diff run over two
+   synthetic mini-snapshots (not MITRE data): T1071.001 and a fictional
+   tool added, a fictional loader removed, the actor's description
+   changed.
 3. **InfoHunter (2 min).** Do not query `gateway.example.test`: it is a
    reserved `.test` domain and does not resolve.
    `03-infohunter.bundle.json` holds the result a domain analysis would
    produce (DNS → `192.0.2.42`, fictional WHOIS) with synthetic data marked
    as such. In a real case, this is where you would analyse the alert's
-   domain.
+   domain. Before analysing, InfoHunter checks the shared suite index:
+   `03-infohunter-cross-enrichment.json` is that lookup finding the
+   domain already mentioned by the WatchHunter alert in the demo case.
+   A prior mention is context, not identity or attribution.
 4. **DetectionHunter (3 min).** Upload `04-detectionhunter-events.jsonl`
    and the indicators in `04-indicators.txt` (or import
    `03-infohunter.bundle.json` as an indicator source: it extracts
    `gateway.example.test`). Expected result: **5 findings** — 3 exact
    indicator matches (DNS, connection to `192.0.2.42`, hostname) and
    2 hypotheses (encoded PowerShell launched from Word). Compare with
-   `04-detectionhunter.bundle.json`.
+   `04-detectionhunter.bundle.json`. Then generate **Sigma rules** from
+   the findings: `04-sigma-rules/` holds the 5 experimental drafts
+   DetectionHunter produces (3 indicator rules, DH-001 encoded
+   PowerShell, DH-003 Office spawning PowerShell) — review and tune
+   before any production use.
 5. **CaseHunter (3 min).** Create a "DEMO · Acme Gateway" case and import
    the four bundles `01`–`04` (Import → bundle). Total: **9 findings**
    (1+1+2+5) and 5 entities, all `unverified`: validation is the analyst's
-   job. Re-importing does not duplicate. Review the timeline and export
-   the case.
+   job. Re-importing does not duplicate. Review the timeline, then
+   export the **case report**: `05-casehunter-report.html` is the
+   printable HTML report (summary, findings with provenance, entities,
+   timeline, sources) generated from exactly this case, with unverified
+   findings clearly marked. Print it to PDF from the browser.
 6. **HunterSuite (1 min).** In the shared search, look up
    `gateway.example.test`: the same indicator connects the alert, the OSINT
    and the detection. That thread is the suite.
@@ -82,5 +110,9 @@ includes this check (`tests/test_demo_examples.py`).
   demo's synthetic, safe nature.
 - WatchHunter loads its own demo feed from the UI;
   `01-watchhunter-feed.xml` is this demo's equivalent artifact, not a file
-  the UI imports.
+  the UI imports. The scoring artifact's second source (`demo-mirror`) is
+  synthetic, added only to show cross-source grouping.
+- The ATT&CK diff artifact uses synthetic mini-snapshots, not real MITRE
+  bundles, so it stays small and offline; in the app the diff runs on the
+  real downloaded snapshots.
 - None of this proves an intrusion: it is training material.
