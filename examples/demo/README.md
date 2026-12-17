@@ -24,7 +24,7 @@ real vulnerability, victim, actor or attribution. Estimated time:
 | 4 DetectionHunter | `04-detectionhunter-events.jsonl` + `04-indicators.txt` | 5 Sysmon-style events + indicators |
 | 4 DetectionHunter | `04-detectionhunter.bundle.json` | Expected findings (5) |
 | 4 DetectionHunter | `04-sigma-rules/*.yml` | 5 experimental Sigma rules generated from those findings |
-| 5 CaseHunter | `05-casehunter-report.html` | Printable case report generated from the first four imported bundles (9 findings; see the honest limits) |
+| 5 CaseHunter | `05-casehunter-report.html` | Printable case report generated after importing all five bundles, including step 6 (16 findings) |
 | 6 ReverseHunter | `06-reversehunter.bundle.json` | `hunter.bundle/v1` bundle from static triage of the inert synthetic PE (`demo.exe`): 7 findings, `executed: false` |
 | — | `validate_demo.py` | Validates every artifact offline |
 
@@ -88,10 +88,10 @@ ReverseHunter's `analyze_bytes(synthetic_pe(), "demo.exe")` +
    the four bundles `01`–`04` (Import → bundle). Total: **9 findings**
    (1+1+2+5) and 5 entities, all `unverified`: validation is the analyst's
    job. Re-importing does not duplicate. Review the timeline, then
-   export the **case report**: `05-casehunter-report.html` is the
-   printable HTML report (summary, findings with provenance, entities,
-   timeline, sources) generated from exactly this case, with unverified
-   findings clearly marked. Print it to PDF from the browser.
+   export the **case report** (summary, findings with provenance, entities,
+   timeline, sources), with unverified findings clearly marked. The shipped
+   `05-casehunter-report.html` is that export taken at the end of step 6, so
+   it already holds all 16 findings. Print it to PDF from the browser.
 6. **ReverseHunter (3 min).** Load the **synthetic PE demo** (`demo.exe`):
    it is generated in code, contains no executable code, and is only read as
    bytes — never executed. Static triage finds the same
@@ -101,7 +101,11 @@ ReverseHunter's `analyze_bytes(synthetic_pe(), "demo.exe")` +
    runs, not a malware verdict and not attribution; the APTHunter link only
    shows which known groups use those techniques. Send the bundle to the
    same case (**Add to case**) or import `06-reversehunter.bundle.json`:
-   the case grows from 9 to **16 findings** (9+7), still all `unverified`.
+   the case grows from 9 to **16 findings** (9+7) and 14 entities, still all
+   `unverified`. Re-export the case report now and compare it with
+   `05-casehunter-report.html`: that artifact is exactly this export,
+   generated with CaseHunter's real `export_html` after importing the five
+   bundles (generation timestamps aside).
    Because ReverseHunter keeps no database of its own, that delivery is also
    what HunterSuite's shared search and backup can see of it.
 7. **HunterSuite (1 min).** Refresh the index and, in the shared search,
@@ -133,10 +137,12 @@ includes this check (`tests/test_demo_examples.py`).
 - The ATT&CK diff artifact uses synthetic mini-snapshots, not real MITRE
   bundles, so it stays small and offline; in the app the diff runs on the
   real downloaded snapshots.
-- `05-casehunter-report.html` is the report exported after importing the
-  first four bundles (9 findings). After step 6 the case holds 16 findings;
-  re-export the report from CaseHunter to see the ReverseHunter findings in
-  it. The artifact is kept as generated rather than hand-edited.
+- `05-casehunter-report.html` was regenerated with CaseHunter's real code
+  after importing all five bundles, so it shows the final 16 findings
+  including the ReverseHunter step; it is kept as generated rather than
+  hand-edited. Importing the ReverseHunter bundle needs a CaseHunter that
+  accepts its entity types (`hash_md5`/`hash_sha1`/`hash_sha256`,
+  `registry_key`, `mutex`).
 - The synthetic PE's capability leads describe imports and strings in an
   inert file with no executable code: they demonstrate the triage surface,
   not behaviour.

@@ -90,6 +90,15 @@ def control():
                 "conflict": t("Carpeta incompatible", "Folder conflict"),
             }
             title.caption(installation_labels.get(installation["state"], installation["state"]))
+            if installation.get("pinned_version"):
+                version_caption=t("Versión fijada ","Pinned version ")+installation["pinned_version"]
+                if installation.get("installed_version"):
+                    version_caption+=t(" · instalada "," · installed ")+installation["installed_version"]
+                if installation.get("matches_pin") is False:
+                    version_caption+=t(" · no es la combinación fijada"," · not the pinned combination")
+                elif installation.get("matches_pin") is None and installation["state"]!="missing":
+                    version_caption+=t(" · procedencia sin verificar"," · provenance unverified")
+                title.caption(version_caption)
             title.link_button(t("Repositorio ↗", "Repository ↗"), installation["repository"].removesuffix(".git"))
             if installation["state"] == "conflict":
                 title.warning(t("La carpeta de destino existe pero no contiene una aplicación válida. Revísala o cambia la carpeta raíz; no se sobrescribe.", "The destination folder exists but does not contain a valid application. Check it or change the applications root; it is not overwritten."))
