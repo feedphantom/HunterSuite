@@ -9,6 +9,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from huntersuite import installer
+from huntersuite.config import APPS
+from huntersuite.versions import pinned
 
 
 class InstallerTests(unittest.TestCase):
@@ -45,8 +47,20 @@ class InstallerTests(unittest.TestCase):
             checkout.mkdir(parents=True)
             (checkout / "app.py").write_text("# downloaded fixture", encoding="utf-8")
             (checkout / "requirements.txt").write_text("# fixture dependencies", encoding="utf-8")
+            repo = next(part for part in command if part.endswith(".git"))
+            name = repo.rsplit("/", 1)[-1].removesuffix(".git")
+            (checkout / "VERSION").write_text(pinned(name)["version"] + "\n", encoding="utf-8")
         elif command[1:3] == ["-m", "venv"]:
             self.make_python(Path(command[-1]))
+
+    def test_reversehunter_is_registered_for_download_and_launch(self):
+        self.assertEqual(APPS['ReverseHunter'], 8513)
+        self.assertEqual(len(set(APPS.values())), len(APPS), 'Suite ports must stay unique')
+        self.assertEqual(installer.APP_REPOSITORIES['ReverseHunter'],
+                         'https://github.com/feedphantom/ReverseHunter.git')
+        state = installer.installation_status('ReverseHunter')
+        self.assertEqual(state['state'], 'missing')
+        self.assertTrue(state['path'].endswith('ReverseHunter'))
 
     def test_ready_local_checkout_never_downloads_or_runs_pip(self):
         target = self.source(ready=True)
@@ -58,7 +72,7 @@ class InstallerTests(unittest.TestCase):
         self.run.assert_not_called()
         self.git.assert_not_called()
 
-    def test_missing_source_downloads_default_branch_then_local_environment(self):
+    def test_missing_source_downloads_pinned_tag_then_local_environment(self):
         progress = Mock()
         state = installer.prepare("InfoHunter", progress=progress)
         self.assertTrue(state["ready"])
@@ -68,7 +82,8 @@ class InstallerTests(unittest.TestCase):
         clone, venv, pip = self.run.call_args_list
         self.assertIn("--depth", clone.args[0])
         self.assertIn("1", clone.args[0])
-        self.assertNotIn("--branch", clone.args[0])
+        self.assertEqual(clone.args[0][clone.args[0].index("--branch") + 1],
+                         pinned("InfoHunter")["tag"])
         self.assertIn("https://github.com/feedphantom/InfoHunter.git", clone.args[0])
         self.assertIn("credential.helper=", clone.args[0])
         self.assertEqual(clone.kwargs["env"]["GIT_TERMINAL_PROMPT"], "0")
@@ -80,8 +95,72 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(pip.kwargs["env"]["VIRTUAL_ENV"], str(python.parent.parent))
         self.assertIsInstance(clone.kwargs["lock_fd"], int)
         self.assertEqual({call.kwargs["lock_fd"] for call in self.run.call_args_list}, {clone.kwargs["lock_fd"]})
-        self.assertEqual(progress.call_count, 4)
+        self.assertEqual(progress.call_count, 5)
         self.assertFalse(list(self.base.glob(".hunter-download-*")))
+        self.assertEqual(state["pinned_version"], pinned("InfoHunter")["version"])
+        self.assertEqual(state["installed_version"], pinned("InfoHunter")["version"])
+        self.assertTrue(state["matches_pin"])
+        self.assertFalse(state["install_record"]["fallback"])
+        self.assertEqual(state["install_record"]["installed_ref"], pinned("InfoHunter")["tag"])
+
+    def test_unpublished_pinned_tag_falls_back_honestly_to_default_branch(self):
+        calls = []
+        def fail_pinned(command, **kwargs):
+            calls.append(command)
+            if "clone" in command and "--branch" in command:
+                raise installer.InstallError("fixture: remote branch not found")
+            if "clone" in command:
+                checkout = Path(command[-1])
+                checkout.mkdir(parents=True)
+                (checkout / "app.py").write_text("# fixture", encoding="utf-8")
+                (checkout / "requirements.txt").write_text("# fixture", encoding="utf-8")
+                # Same VERSION as the pin: still not the pinned code.
+                (checkout / "VERSION").write_text(pinned("InfoHunter")["version"], encoding="utf-8")
+                return
+            self.fake_run(command, **kwargs)
+        self.run.side_effect = fail_pinned
+        progress = Mock()
+        state = installer.prepare("InfoHunter", progress=progress)
+        self.assertTrue(state["ready"])
+        clones = [c for c in calls if "clone" in c]
+        self.assertEqual(len(clones), 2)
+        self.assertIn("--branch", clones[0])
+        self.assertNotIn("--branch", clones[1])
+        self.assertTrue(state["install_record"]["fallback"])
+        self.assertEqual(state["install_record"]["installed_ref"], "default-branch")
+        self.assertIn("not published yet", state["install_record"]["fallback_reason"])
+        self.assertFalse(state["matches_pin"])
+        warnings = [call.args[1] for call in progress.call_args_list]
+        self.assertTrue(any("not the pinned/tested combination" in w for w in warnings), warnings)
+
+    def test_published_pinned_tag_failure_never_falls_back_silently(self):
+        published = {**pinned("InfoHunter"), "tag_published": True}
+        with patch("huntersuite.installer.pinned", return_value=published):
+            self.run.side_effect = installer.InstallError("fixture clone failure")
+            with self.assertRaisesRegex(installer.InstallError, "not silently replaced"):
+                installer.prepare("InfoHunter")
+        self.assertEqual(len(self.run.call_args_list), 1)
+        self.assertFalse((self.base / "InfoHunter").exists())
+
+    def test_pinned_tag_with_mismatched_version_file_is_not_published(self):
+        def wrong_version(command, **kwargs):
+            self.fake_run(command, **kwargs)
+            if "clone" in command:
+                (Path(command[-1]) / "VERSION").write_text("9.9.9", encoding="utf-8")
+        self.run.side_effect = wrong_version
+        with self.assertRaisesRegex(installer.InstallError, "VERSION='9.9.9'"):
+            installer.prepare("InfoHunter")
+        self.assertFalse((self.base / "InfoHunter").exists())
+        self.assertFalse(list(self.base.glob(".hunter-download-*")))
+
+    def test_preexisting_checkout_provenance_is_unknown_not_pinned(self):
+        target = self.source(ready=True)
+        (target / "VERSION").write_text(pinned("InfoHunter")["version"], encoding="utf-8")
+        state = installer.installation_status("InfoHunter")
+        self.assertIsNone(state["matches_pin"])
+        self.assertIsNone(state["install_record"])
+        (target / "VERSION").write_text("9.9.9", encoding="utf-8")
+        self.assertFalse(installer.installation_status("InfoHunter")["matches_pin"])
 
     def test_existing_source_only_prepares_environment_and_preserves_local_data(self):
         target = self.source()

@@ -1,12 +1,14 @@
 # Hunter suite — end-to-end demo
 
-A synthetic case that walks through all six tools without touching the
+A synthetic case that walks through all seven tools without touching the
 network: a fictional alert about **Acme Gateway** and the domain
 `gateway.example.test` (`192.0.2.42`, TEST-NET-1 documentation range) enters
 through WatchHunter, gets ATT&CK context, simulated OSINT enrichment and log
-detection, and ends up as a case in CaseHunter. Everything is invented: no
+detection, ends up as a case in CaseHunter, and is then joined by the static
+triage of an inert synthetic PE whose strings point at the same fictional
+gateway. The sample is never executed. Everything is invented: no
 real vulnerability, victim, actor or attribution. Estimated time:
-**15–20 minutes**.
+**18–25 minutes**.
 
 ## Artifacts
 
@@ -22,12 +24,14 @@ real vulnerability, victim, actor or attribution. Estimated time:
 | 4 DetectionHunter | `04-detectionhunter-events.jsonl` + `04-indicators.txt` | 5 Sysmon-style events + indicators |
 | 4 DetectionHunter | `04-detectionhunter.bundle.json` | Expected findings (5) |
 | 4 DetectionHunter | `04-sigma-rules/*.yml` | 5 experimental Sigma rules generated from those findings |
-| 5 CaseHunter | `05-casehunter-report.html` | Printable case report generated from the imported bundles |
+| 5 CaseHunter | `05-casehunter-report.html` | Printable case report generated after importing all five bundles, including step 6 (16 findings) |
+| 6 ReverseHunter | `06-reversehunter.bundle.json` | `hunter.bundle/v1` bundle from static triage of the inert synthetic PE (`demo.exe`): 7 findings, `executed: false` |
 | — | `validate_demo.py` | Validates every artifact offline |
 
 The bundles were generated with each tool's real code (`export_alerts`,
-`groups_bundle`, `analysis_bundle`, `analyze` + `results_bundle`), not
-hand-written. So were the new-feature artifacts: `group_alerts` scoring,
+`groups_bundle`, `analysis_bundle`, `analyze` + `results_bundle`, and
+ReverseHunter's `analyze_bytes(synthetic_pe(), "demo.exe")` +
+`static_bundle`), not hand-written. So were the new-feature artifacts: `group_alerts` scoring,
 `attack_snapshot_diff`, `find_prior_mentions` over a temporary suite index,
 `sigma_rules`, and CaseHunter `export_html` after importing the bundles.
 
@@ -36,7 +40,8 @@ hand-written. So were the new-feature artifacts: `group_alerts` scoring,
 0. **HunterSuite (1 min).** Start the panel (`run.ps1` or
    `streamlit run app.py`, port 8500) and launch the apps from it, or open
    each tool on its own port (APTHunter 8501, InfoHunter 8504,
-   WatchHunter 8510, DetectionHunter 8511, CaseHunter 8512).
+   WatchHunter 8510, DetectionHunter 8511, ReverseHunter 8513,
+   CaseHunter 8512).
 1. **WatchHunter (2 min).** On the Summary page, "Load offline demo" uses
    WatchHunter's own fictional feed (equivalent to
    `01-watchhunter-feed.xml`) with the "DEMO · Acme" rule: it fires 1 alert
@@ -83,13 +88,30 @@ hand-written. So were the new-feature artifacts: `group_alerts` scoring,
    the four bundles `01`–`04` (Import → bundle). Total: **9 findings**
    (1+1+2+5) and 5 entities, all `unverified`: validation is the analyst's
    job. Re-importing does not duplicate. Review the timeline, then
-   export the **case report**: `05-casehunter-report.html` is the
-   printable HTML report (summary, findings with provenance, entities,
-   timeline, sources) generated from exactly this case, with unverified
-   findings clearly marked. Print it to PDF from the browser.
-6. **HunterSuite (1 min).** In the shared search, look up
-   `gateway.example.test`: the same indicator connects the alert, the OSINT
-   and the detection. That thread is the suite.
+   export the **case report** (summary, findings with provenance, entities,
+   timeline, sources), with unverified findings clearly marked. The shipped
+   `05-casehunter-report.html` is that export taken at the end of step 6, so
+   it already holds all 16 findings. Print it to PDF from the browser.
+6. **ReverseHunter (3 min).** Load the **synthetic PE demo** (`demo.exe`):
+   it is generated in code, contains no executable code, and is only read as
+   bytes — never executed. Static triage finds the same
+   `gateway.example.test` / `192.0.2.42` strings plus capability leads
+   (T1055 process-injection imports, T1547.001 Run-key string, T1622
+   debugger check, T1497.003 delay surface). A lead is not proof the code
+   runs, not a malware verdict and not attribution; the APTHunter link only
+   shows which known groups use those techniques. Send the bundle to the
+   same case (**Add to case**) or import `06-reversehunter.bundle.json`:
+   the case grows from 9 to **16 findings** (9+7) and 14 entities, still all
+   `unverified`. Re-export the case report now and compare it with
+   `05-casehunter-report.html`: that artifact is exactly this export,
+   generated with CaseHunter's real `export_html` after importing the five
+   bundles (generation timestamps aside).
+   Because ReverseHunter keeps no database of its own, that delivery is also
+   what HunterSuite's shared search and backup can see of it.
+7. **HunterSuite (1 min).** Refresh the index and, in the shared search,
+   look up `gateway.example.test`: the same indicator connects the alert,
+   the OSINT, the detection and the static triage. That thread is the
+   suite.
 
 ## Validation
 
@@ -115,4 +137,13 @@ includes this check (`tests/test_demo_examples.py`).
 - The ATT&CK diff artifact uses synthetic mini-snapshots, not real MITRE
   bundles, so it stays small and offline; in the app the diff runs on the
   real downloaded snapshots.
+- `05-casehunter-report.html` was regenerated with CaseHunter's real code
+  after importing all five bundles, so it shows the final 16 findings
+  including the ReverseHunter step; it is kept as generated rather than
+  hand-edited. Importing the ReverseHunter bundle needs a CaseHunter that
+  accepts its entity types (`hash_md5`/`hash_sha1`/`hash_sha256`,
+  `registry_key`, `mutex`).
+- The synthetic PE's capability leads describe imports and strings in an
+  inert file with no executable code: they demonstrate the triage surface,
+  not behaviour.
 - None of this proves an intrusion: it is training material.

@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to HunterSuite are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+See `RELEASING.md` for how a release is cut; no tag or GitHub Release has
+been published yet.
+
+## [Unreleased]
+
+### Added
+
+- Pinned known-good suite combination: `suite_versions.json` pins one
+  version per tool (each repository's current `VERSION` baseline) and the
+  installer clones that `v<version>` tag instead of the moving default
+  branch, verifying the checkout's `VERSION` against the pin. No pinned
+  tag is published yet (`tag_published: false` for all six), so installs
+  currently fall back to the default branch with an explicit warning and
+  a `.hunter-install.json` record in the checkout; that fallback is
+  labelled as not the pinned/tested combination in the panel. Once a tag
+  is marked published, a failed pinned clone is an error, never a silent
+  fallback. Existing folders are still preserved and never upgraded.
+- Demo case report re-exported with CaseHunter's real code after importing
+  all five demo bundles, so `examples/demo/05-casehunter-report.html` now
+  shows the final 16 findings including the ReverseHunter step (it
+  previously stopped at 9). Importing that bundle needs the CaseHunter
+  entity-type fix for `hash_*`/`registry_key`/`mutex`.
+
+- Versioned-release groundwork: `VERSION`, this changelog and
+  `RELEASING.md`, so HunterSuite can pin known-good combinations of the
+  suite once tags are published.
+- Shared-code divergence check: `shared_code_manifest.json` pins the
+  SHA-256 of `hunter_common.py` and `hunter_bridge.py` (copied across the
+  suite) and `tests/test_shared_code_manifest.py` enforces it in the
+  existing CI, with any pre-existing divergence recorded explicitly.
+
+- ReverseHunter integrated into the launcher, shared search, backup and the end-to-end demo.
+- End-to-end demo updated to show scoring, ATT&CK diff, cross-enrichment, Sigma drafts and the printable case report (synthetic data, no network).
+- Shared code unified across the suite: every repository now carries
+  the same `hunter_common.py` (suite sidebar includes ReverseHunter)
+  and the same `hunter_bridge.py` (including the prior-mentions
+  helpers), with `shared_code_manifest.json` back to `canonical`
+  for both files. No behaviour change beyond the sidebar entry and
+  the newly available bridge helpers.
+
+## [0.1.0] - baseline (not yet tagged)
+
+- Baseline recorded for the existing local-first application, before the
+  first published release. Where the package already defined
+  `__version__`, `VERSION` matches it.

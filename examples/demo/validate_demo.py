@@ -19,6 +19,7 @@ BUNDLES = {
     "02-apthunter.bundle.json": "APTHunter",
     "03-infohunter.bundle.json": "InfoHunter",
     "04-detectionhunter.bundle.json": "DetectionHunter",
+    "06-reversehunter.bundle.json": "ReverseHunter",
 }
 DOMAIN = "gateway.example.test"
 IP = "192.0.2.42"
@@ -38,15 +39,15 @@ def check() -> list[str]:
         ok.append(f"{filename}: hunter.bundle/v1 OK, {len(bundle['findings'])} finding(s)")
 
     # Entity continuity: the same synthetic domain must thread the story.
-    for producer in ("WatchHunter", "InfoHunter", "DetectionHunter"):
+    for producer in ("WatchHunter", "InfoHunter", "DetectionHunter", "ReverseHunter"):
         values = {v for f in bundles[producer]["findings"] for v in f["entity_values"]}
         values |= {e["value"] for e in bundles[producer]["entities"]}
         if DOMAIN not in values:
             raise ValueError(f"{producer} bundle does not mention {DOMAIN}")
-    ok.append(f"entity continuity: {DOMAIN} present in Watch/Info/Detection bundles")
-    if IP not in json.dumps(bundles["InfoHunter"]) or IP not in json.dumps(bundles["DetectionHunter"]):
-        raise ValueError(f"{IP} missing from InfoHunter/DetectionHunter bundle")
-    ok.append(f"entity continuity: {IP} present in Info/Detection bundles")
+    ok.append(f"entity continuity: {DOMAIN} present in Watch/Info/Detection/Reverse bundles")
+    if IP not in json.dumps(bundles["InfoHunter"]) or IP not in json.dumps(bundles["DetectionHunter"]) or IP not in json.dumps(bundles["ReverseHunter"]):
+        raise ValueError(f"{IP} missing from InfoHunter/DetectionHunter/ReverseHunter bundle")
+    ok.append(f"entity continuity: {IP} present in Info/Detection/Reverse bundles")
 
     feed = ET.parse(DEMO / "01-watchhunter-feed.xml").getroot()
     items = feed.findall("./channel/item")
@@ -100,14 +101,32 @@ def check() -> list[str]:
         raise ValueError("no Sigma rule mentions the demo domain")
     ok.append("04 Sigma: 5 experimental rules generated from the demo findings")
 
+    reverse = bundles["ReverseHunter"]
+    triage = [f for f in reverse["findings"] if f["kind"] == "static_triage"]
+    if len(reverse["findings"]) != 7 or len(triage) != 1:
+        raise ValueError("ReverseHunter bundle must hold 1 static triage + 6 capability findings")
+    if triage[0]["evidence"].get("executed") is not False:
+        raise ValueError("ReverseHunter demo evidence must state the sample was not executed")
+    techniques = {f["evidence"].get("technique") for f in reverse["findings"]}
+    if not {"T1055", "T1547.001", "T1622", "T1497.003"} <= techniques:
+        raise ValueError(f"ReverseHunter capability leads missing: {sorted(t for t in techniques if t)}")
+    hashes = triage[0]["evidence"].get("hashes", {})
+    if hashes.get("sha256") not in {e["value"] for e in reverse["entities"]}:
+        raise ValueError("ReverseHunter bundle lacks the sample SHA-256 entity")
+    total = sum(len(bundle["findings"]) for bundle in bundles.values())
+    if total != 16:
+        raise ValueError(f"demo bundles must total 16 findings, found {total}")
+    ok.append("06 ReverseHunter: inert synthetic PE triaged statically, 7 findings, "
+              "executed=false, T1055/T1547.001/T1622/T1497.003 leads; demo total 16 findings")
+
     report = (DEMO / "05-casehunter-report.html").read_text(encoding="utf-8")
-    for needle in ("DEMO · Acme Gateway", "Findings (9)", DOMAIN, "Unverified",
-                   "@media print"):
+    for needle in ("DEMO · Acme Gateway", "Findings (16)", DOMAIN, "Unverified",
+                   "ReverseHunter", "demo.exe", "@media print"):
         if needle not in report:
             raise ValueError(f"case report missing {needle!r}")
     if "<script" in report:
         raise ValueError("case report must not contain scripts")
-    ok.append("05 case report: HTML with 9 findings, unverified marks, print CSS")
+    ok.append("05 case report: HTML with all 16 findings (including the ReverseHunter step), unverified marks, print CSS")
     return ok
 
 

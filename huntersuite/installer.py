@@ -1,4 +1,12 @@
-"""Explicit, local-first preparation of the five fixed Hunter repositories."""
+"""Explicit, local-first preparation of the six fixed Hunter repositories.
+
+Downloads clone the version pinned in suite_versions.json by its tag. While
+that tag is not published yet (tag_published: false in the manifest) the
+installer falls back to the repository default branch, says so out loud and
+records the fallback in .hunter-install.json inside the checkout: a fallback
+install is never presented as the pinned, tested combination. Once a tag is
+marked published, a failed pinned clone is an error, not a silent fallback.
+"""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -9,15 +17,18 @@ import signal
 import stat
 import subprocess
 import sys
+import json
 import tempfile
 
 from hunter_bridge import suite_data_dir
 from .config import APPS, app_root, apps_root, interpreter
+from .versions import ManifestError, pinned, read_installed_version
 from . import winjob
 
 
 APP_REPOSITORIES = {name: f"https://github.com/feedphantom/{name}.git" for name in APPS}
 PENDING = ".hunter-install-pending"
+INSTALL_RECORD = ".hunter-install.json"
 CLONE_TIMEOUT, VENV_TIMEOUT, PIP_TIMEOUT = 180, 120, 1200
 
 
@@ -39,8 +50,36 @@ def installation_status(name: str) -> dict:
     """Inspect local files only. Neither Git nor pip runs during this check."""
     _, target = _paths(name)
     downloaded = (target / "app.py").is_file()
+    try:
+        pin = pinned(name)
+    except ManifestError:
+        pin = {}
+    record = None
+    if downloaded:
+        try:
+            parsed = json.loads((target / INSTALL_RECORD).read_text(encoding="utf-8"))
+            record = parsed if isinstance(parsed, dict) else None
+        except (OSError, ValueError):
+            record = None
+    installed_version = read_installed_version(target) if downloaded else None
+    # True only for a checkout this installer cloned at the pinned tag whose
+    # VERSION agrees; False for a recorded fallback or a version mismatch;
+    # None when provenance is unknown (pre-existing checkout): a matching
+    # VERSION file alone does not prove the pinned code is what is on disk.
+    if record is not None:
+        matches_pin = bool(not record.get("fallback")
+                           and record.get("installed_ref") == pin.get("tag")
+                           and installed_version == pin.get("version"))
+    elif downloaded and pin and installed_version not in (None, pin.get("version")):
+        matches_pin = False
+    else:
+        matches_pin = None
     result = {"state": "missing", "downloaded": downloaded, "ready": False,
-              "path": str(target), "repository": APP_REPOSITORIES[name]}
+              "path": str(target), "repository": APP_REPOSITORIES[name],
+              "pinned_version": pin.get("version"), "pinned_tag": pin.get("tag"),
+              "tag_published": pin.get("tag_published"),
+              "installed_version": installed_version,
+              "install_record": record, "matches_pin": matches_pin}
     if target.is_symlink() or (target.exists() and not target.is_dir()):
         result["state"] = "conflict"
     elif not target.exists():
@@ -179,30 +218,82 @@ def _cleanup_stage(stage: Path, base: Path, name: str):
         shutil.rmtree(stage, onerror=writable)
 
 
-def _download(name: str, base: Path, target: Path, log_path: Path, *, lock_fd: int | None = None):
+def _clone(name: str, base: Path, checkout: Path, log_path: Path, *,
+           ref: str | None, lock_fd: int | None = None):
     git = shutil.which("git")
     if git is None:
+        raise InstallError("Instala Git y reinicia HunterSuite para descargar las aplicaciones / Install Git and restart HunterSuite to download applications")
+    command = [git, "-c", "credential.helper=", "-c", "core.askPass=", "clone", "--depth", "1"]
+    if ref is not None:
+        command += ["--branch", ref]
+    command += ["--", APP_REPOSITORIES[name], str(checkout)]
+    label = f"Descargar / Download {name}" + (f" {ref}" if ref else " (rama por defecto / default branch)")
+    _run(command, cwd=base, env=_environment(), timeout=CLONE_TIMEOUT,
+         log_path=log_path, label=label, lock_fd=lock_fd)
+
+
+def _download(name: str, base: Path, target: Path, log_path: Path, *, lock_fd: int | None = None) -> dict:
+    """Clone the pinned tag; fall back honestly while it is unpublished.
+
+    Returns the install record also written to .hunter-install.json in the
+    checkout, so later status checks can tell a pinned install from a
+    default-branch fallback or a pre-existing folder of unknown provenance.
+    """
+    try:
+        pin = pinned(name)
+    except ManifestError as error:
+        raise InstallError(f"Manifest de versiones fijadas no válido / Invalid pinned-version manifest: {error}") from None
+    if shutil.which("git") is None:
         raise InstallError("Instala Git y reinicia HunterSuite para descargar las aplicaciones / Install Git and restart HunterSuite to download applications")
     base.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=f".hunter-download-{name}-", dir=base))
     try:
         checkout = stage / "repository"
-        command = [git, "-c", "credential.helper=", "-c", "core.askPass=", "clone", "--depth", "1", "--", APP_REPOSITORIES[name], str(checkout)]
+        fallback_reason = None
         try:
-            _run(command, cwd=base, env=_environment(), timeout=CLONE_TIMEOUT, log_path=log_path, label=f"Descargar / Download {name}", lock_fd=lock_fd)
+            _clone(name, base, checkout, log_path, ref=pin["tag"], lock_fd=lock_fd)
         except InstallError as error:
-            raise InstallError(f"{error}. Comprueba que {APP_REPOSITORIES[name]} esté publicado y accesible / Check that this repository is published and accessible") from None
+            if pin["tag_published"]:
+                raise InstallError(
+                    f"{error}. La versión fijada {pin['tag']} está marcada como publicada; "
+                    f"no se sustituye en silencio por la rama por defecto / Pinned version "
+                    f"{pin['tag']} is marked published; it is not silently replaced by the "
+                    f"default branch") from None
+            fallback_reason = (
+                f"pinned tag {pin['tag']} is not published yet; installed the default "
+                f"branch instead, which is not the pinned/tested combination")
+            shutil.rmtree(checkout, ignore_errors=True)
+            try:
+                _clone(name, base, checkout, log_path, ref=None, lock_fd=lock_fd)
+            except InstallError as fallback_error:
+                raise InstallError(f"{fallback_error}. Comprueba que {APP_REPOSITORIES[name]} esté publicado y accesible / Check that this repository is published and accessible") from None
         if not (checkout / "app.py").is_file() or not (checkout / "requirements.txt").is_file():
             raise InstallError(f"{name}: el repositorio no contiene app.py y requirements.txt; publica el código completo / repository is missing app.py or requirements.txt; publish the complete source")
+        installed_version = read_installed_version(checkout)
+        if fallback_reason is None and installed_version != pin["version"]:
+            raise InstallError(
+                f"{name}: la etiqueta {pin['tag']} declara VERSION={installed_version!r}, "
+                f"no {pin['version']!r}; no se publica la descarga / tag {pin['tag']} "
+                f"declares VERSION={installed_version!r}, not {pin['version']!r}; "
+                f"the download was not published")
+        record = {"schema": "hunter.install-record/v1", "application": name,
+                  "requested_version": pin["version"], "requested_tag": pin["tag"],
+                  "tag_published": pin["tag_published"],
+                  "installed_ref": "default-branch" if fallback_reason else pin["tag"],
+                  "installed_version": installed_version,
+                  "fallback": fallback_reason is not None,
+                  "fallback_reason": fallback_reason}
+        (checkout / INSTALL_RECORD).write_text(
+            json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         if target.exists() or target.is_symlink():
             raise InstallError("La carpeta de destino apareció durante la descarga; se ha conservado / The target directory appeared during download and was preserved")
         try:
             checkout.rename(target)
         except FileExistsError:
             raise InstallError("La carpeta de destino ya existe; se ha conservado / The target directory already exists and was preserved") from None
+        return record
     finally:
         _cleanup_stage(stage, base, name)
-
 
 def prepare(name: str, *, progress=None) -> dict:
     """Download a missing source and prepare only absent/incomplete environments."""
@@ -218,8 +309,15 @@ def prepare(name: str, *, progress=None) -> dict:
             raise InstallError(f"{target}: existe una carpeta sin un proyecto compatible; se ha conservado / an incompatible directory already exists and was preserved. Revisa app.py y requirements.txt / Check app.py and requirements.txt")
         log_path = suite_data_dir() / "logs" / f"install-{name}.log"
         if not state["downloaded"]:
-            announce(f"Descargando {name} desde GitHub…", f"Downloading {name} from GitHub…")
-            _download(name, base, target, log_path, lock_fd=lock_fd)
+            announce(f"Descargando {name} {state.get('pinned_tag') or ''} (versión fijada) desde GitHub…",
+                     f"Downloading {name} {state.get('pinned_tag') or ''} (pinned version) from GitHub…")
+            record = _download(name, base, target, log_path, lock_fd=lock_fd)
+            if record["fallback"]:
+                announce(f"Aviso: {name} {record['requested_tag']} aún no está publicado; se ha instalado la rama por defecto (VERSION={record['installed_version']}), que no es la combinación fijada/probada.",
+                         f"Warning: {name} {record['requested_tag']} is not published yet; the default branch was installed (VERSION={record['installed_version']}), which is not the pinned/tested combination.")
+            else:
+                announce(f"{name} instalado en la versión fijada {record['requested_tag']}.",
+                         f"{name} installed at pinned version {record['requested_tag']}.")
         environment = target / ".venv"
         # This marker is created only for an environment the installer owns.
         environment.mkdir(exist_ok=True)
