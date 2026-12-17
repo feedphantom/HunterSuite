@@ -18,6 +18,15 @@ been published yet.
   suite) and `tests/test_shared_code_manifest.py` enforces it in the
   existing CI, with any pre-existing divergence recorded explicitly.
 
+- ReverseHunter integrated into the launcher, shared search, backup and the end-to-end demo.
+- End-to-end demo updated to show scoring, ATT&CK diff, cross-enrichment, Sigma drafts and the printable case report (synthetic data, no network).
+- Shared code unified across the suite: every repository now carries
+  the same `hunter_common.py` (suite sidebar includes ReverseHunter)
+  and the same `hunter_bridge.py` (including the prior-mentions
+  helpers), with `shared_code_manifest.json` back to `canonical`
+  for both files. No behaviour change beyond the sidebar entry and
+  the newly available bridge helpers.
+
 ## [0.1.0] - baseline (not yet tagged)
 
 - Baseline recorded for the existing local-first application, before the
