@@ -5,9 +5,9 @@
   "files": {
     "hunter_common.py": {
       "canonical_sha256": "c5fafb34324329ebdb0bfca90a0f11d29f8e68bff654421bea54ad0df4b79b98",
-      "local_sha256": "c5fafb34324329ebdb0bfca90a0f11d29f8e68bff654421bea54ad0df4b79b98",
-      "status": "canonical",
-      "note": ""
+      "local_sha256": "fc0e2b4b8de878f9a9045ce0f3ff5e96712d635b162456a61e848d8277e07140",
+      "status": "known-divergence",
+      "note": "Matches the ReverseHunter copy merged with the ReverseHunter integration: adds ReverseHunter (port 8513) to the suite sidebar list, ahead of the canonical copy. Reconcile by propagating this copy to the remaining repositories and updating the canonical hash everywhere."
     },
     "hunter_bridge.py": {
       "canonical_sha256": "f189be0af19b7e966cb15a6ee0b673a0c87350c201f175fa4a0ab010ff3648ef",
