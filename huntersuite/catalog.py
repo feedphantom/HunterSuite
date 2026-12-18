@@ -1,12 +1,14 @@
 """Index local snapshots without importing or executing sibling applications."""
 from __future__ import annotations
-from contextlib import contextmanager
+
 import json
-from pathlib import Path
 import sqlite3
-from hunter_common import make_bundle,utc_now
-from hunter_bridge import index_bundle,upsert_cases
-from .config import app_root,data_root
+from contextlib import contextmanager
+
+from hunter_bridge import index_bundle, suite_data_dir, upsert_cases
+from hunter_common import make_bundle, utc_now
+
+from .config import app_root, data_root
 
 
 @contextmanager
@@ -75,7 +77,7 @@ def _watch():
         "severity":row["severity"],"kind":row["kind"],"evidence":json.loads(row["evidence_json"])|{
             "demo":bool(row["is_demo"]),"first_seen":row["first_seen"],"watch_rule":row["rule_name"],"status":row["status"],"matches":json.loads(row["matched_json"])}}
         for row in rows]
-    for finding,row in zip(findings,rows):
+    for finding,row in zip(findings,rows,strict=False):
         finding["entity_values"]=list(dict.fromkeys(match["term"] for match in json.loads(row["matched_json"])))
     entities={term:{"type":"keyword","value":term,"label":"WatchHunter target"} for item in findings for term in item["entity_values"]}
     count=0
@@ -104,9 +106,34 @@ def _info():
     return index_bundle(make_bundle("InfoHunter",findings))
 
 
+def _reverse():
+    # ReverseHunter is stateless: it stores no database or reports folder.
+    # The only local record of its findings is the bundle copy kept with each
+    # case delivery in the shared exchange database, so a refresh re-indexes
+    # those (bounded, newest first). A bundle that was only downloaded, never
+    # sent to a case, is not in the index and cannot be recovered here; the
+    # sample itself is never read or copied by HunterSuite.
+    path=suite_data_dir()/"exchange.sqlite3"
+    if not path.exists(): return 0
+    with _readonly(path) as db:
+        rows=[row[0] for row in db.execute(
+            "SELECT bundle FROM deliveries WHERE producer='ReverseHunter' "
+            "ORDER BY created_at DESC LIMIT 100")]
+    seen=set()
+    for raw in reversed(rows):
+        try: bundle=json.loads(raw)
+        except (TypeError,json.JSONDecodeError): continue
+        if not isinstance(bundle,dict) or bundle.get("producer")!="ReverseHunter": continue
+        try: index_bundle(bundle)
+        except ValueError: continue  # A damaged delivery must not block the rest.
+        seen.update(finding["id"] for finding in bundle.get("findings",[])
+                    if isinstance(finding,dict) and finding.get("id"))
+    return len(seen)
+
+
 def refresh_index() -> list[dict]:
     result=[]
-    for name,loader in [("APTHunter",_apt),("InfoHunter",_info),("WatchHunter",_watch),("DetectionHunter",_detection),("CaseHunter",_cases)]:
+    for name,loader in [("APTHunter",_apt),("InfoHunter",_info),("WatchHunter",_watch),("DetectionHunter",_detection),("ReverseHunter",_reverse),("CaseHunter",_cases)]:
         try: result.append({"app":name,"records":loader(),"status":"ok"})
         except (ValueError,OSError,sqlite3.Error,KeyError,TypeError) as error:
             result.append({"app":name,"records":0,"status":"error","detail":str(error)[:400]})

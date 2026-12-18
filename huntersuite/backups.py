@@ -1,20 +1,23 @@
 """Consistent SQLite snapshots with bounded, verified and rollback-aware restore."""
 from __future__ import annotations
-from contextlib import closing
-from datetime import datetime
+
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 import tempfile
 import time
 import zipfile
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
+
 from hunter_common import utc_now
-from .config import app_root,backup_targets, data_root
+
 from . import manager
+from .config import app_root, backup_targets, data_root
 
 MAX_ARCHIVE_BYTES=256*1024*1024
 MAX_TOTAL_BYTES=512*1024*1024
@@ -65,7 +68,7 @@ def _copy_sqlite(source,destination):
 def create_backup() -> bytes:
     contents=io.BytesIO()
     manifest={"schema":"hunter.backup/v1","created_at":utc_now(),"files":[],
-              "scope":"Independent SQLite snapshots and completed InfoHunter PDFs; no API keys, raw logs or process leases"}
+              "scope":"Independent SQLite snapshots and completed InfoHunter PDFs; ReverseHunter has no database of its own, so its findings are covered only through the shared exchange database (index and case deliveries) and CaseHunter once delivered; analysed samples and downloaded-only bundles are not copied; no API keys, raw logs or process leases"}
     with tempfile.TemporaryDirectory(prefix="hunter-backup-") as temp:
         with zipfile.ZipFile(contents,"w",compression=zipfile.ZIP_DEFLATED) as archive:
             total=0

@@ -1,0 +1,19 @@
+{
+  "demo": true,
+  "note": "Synthetic: the same fictional story from two fictional sources, grouped by WatchHunter group_alerts. Score is a ranking aid, not severity.",
+  "rule": "DEMO · Acme Gateway",
+  "watch_priority": "high",
+  "title": "[DEMO] Acme Gateway: aviso ficticio de phishing y C2",
+  "sources": [
+    "demo",
+    "demo-mirror"
+  ],
+  "alerts_in_group": 2,
+  "score": {
+    "priority": 40,
+    "field": 25,
+    "recency": 20,
+    "corroboration": 5,
+    "total": 90
+  }
+}

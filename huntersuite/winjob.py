@@ -11,16 +11,15 @@ Only a job handle authorizes stopping; a stored PID never does.
 from __future__ import annotations
 
 import ctypes
-from ctypes import wintypes
-from functools import lru_cache
 import hashlib
 import os
-from pathlib import Path
 import re
 import subprocess
-import sys
 import time
 import uuid
+from ctypes import wintypes
+from functools import lru_cache
+from pathlib import Path
 
 CREATE_SUSPENDED = 0x00000004
 

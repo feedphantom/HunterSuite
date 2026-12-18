@@ -1,0 +1,916 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>DEMO · Acme Gateway · CaseHunter</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 24px;color:#192838}h1,h2,h3,h4{line-height:1.25}h2{border-bottom:2px solid #ccd5de;padding-bottom:6px;margin-top:36px}.eyebrow{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#526071}article{border:1px solid #ccd5de;border-left:6px solid #8a97a5;border-radius:8px;margin:20px 0;padding:20px}article.finding-unverified{border-left-color:#b7791f;background:#fffaf0}article.finding-disputed{border-left-color:#b42318;background:#fff5f3}article.finding-corroborated{border-left-color:#1a7f4b}.badge{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 10px;font-size:.82em;font-weight:700;vertical-align:middle;white-space:nowrap}.badge-unverified{color:#8a5a00;background:#fdf0d5}.badge-disputed{color:#8f1d12;background:#fde8e4}.badge-corroborated{color:#0f5c33;background:#e2f4e9}.alert{border:1.5px solid #b7791f;background:#fdf0d5;border-radius:8px;padding:12px 16px;font-weight:600}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 20px}.meta dt{font-weight:700;color:#526071}.meta dd{margin:0;overflow-wrap:anywhere}.counts{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;padding:0}.text,pre{white-space:pre-wrap;overflow-wrap:anywhere}pre{background:#f2f5f8;padding:12px;border-radius:6px}.muted{color:#526071}a{color:#065eaa}li{overflow-wrap:anywhere}.timeline li{margin-bottom:12px}@media print{@page{margin:18mm 15mm}body{margin:0;padding:0;max-width:none;font-size:11pt;color:#000}h2,h3,h4{break-after:avoid}article,li{break-inside:avoid-page}.badge,.alert,article{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:#000;text-decoration:underline}a[href^='http']::after{content:' (' attr(href) ')';overflow-wrap:anywhere}pre{background:none;border:1px solid #999}}</style></head><body><header><p class="eyebrow">CaseHunter · Case report</p><h1>DEMO · Acme Gateway</h1><p class="muted">Generated: 2026-12-17T12:49:07+00:00 · Standalone local report; it loads no external resources.</p></header><p class="alert" role="note">Caution: 16 of 16 findings are unverified. They are marked with ⚠ in this report and must not be treated as confirmed facts.</p><section><h2>Summary</h2><div class="text">Synthetic end-to-end demo case. No attribution.</div><dl class="meta"><div><dt>Status</dt><dd>Open</dd></div><div><dt>Priority</dt><dd>Medium</dd></div><div><dt>Tags</dt><dd>demo, synthetic</dd></div><div><dt>Created</dt><dd>2026-12-17T12:49:06+00:00</dd></div><div><dt>Updated</dt><dd>2026-12-17T12:49:06+00:00</dd></div></dl><ul class="counts"><li><strong>16</strong> findings</li><li><strong>16</strong> unverified</li><li><strong>0</strong> analyst corroborated</li><li><strong>0</strong> disputed</li><li><strong>14</strong> entities</li><li><strong>0</strong> links</li><li><strong>0</strong> notes</li><li><strong>0</strong> evidence attachments</li></ul><p class="muted">Observations and relations do not constitute automatic attribution. Confidence and validation are analyst assessments.</p></section><section><h2>Findings (16)</h2><article class="finding finding-unverified"><h3>Capability lead: Debugger check (T1622) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><dl class="meta"><div><dt>Severity</dt><dd>Low</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>capability</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033</dd></div></dl><p>Source: ReverseHunter static triage</p><p>Provenance: ReverseHunter · rh-8468e0437b0b3cd46ff2755f · Imported: 2026-12-17T12:49:07+00:00</p><h4>Evidence</h4><pre>{
+  &quot;technique&quot;: &quot;T1622&quot;,
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1622/&quot;,
+  &quot;observed&quot;: [
+    &quot;KERNEL32.dll!IsDebuggerPresent&quot;
+  ],
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-8468e0437b0b3cd46ff2755f&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-8468e0437b0b3cd46ff2755f&quot;,
+      &quot;title&quot;: &quot;Capability lead: Debugger check (T1622)&quot;,
+      &quot;summary&quot;: &quot;Observed statically in imports/strings; does not prove the code runs.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter static triage&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;low&quot;,
+      &quot;kind&quot;: &quot;capability&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;technique&quot;: &quot;T1622&quot;,
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1622/&quot;,
+        &quot;observed&quot;: [
+          &quot;KERNEL32.dll!IsDebuggerPresent&quot;
+        ],
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Capability lead: Run-key persistence string (T1547.001) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><dl class="meta"><div><dt>Severity</dt><dd>Low</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>capability</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033</dd></div></dl><p>Source: ReverseHunter static triage</p><p>Provenance: ReverseHunter · rh-a3a8c98d684088d1523ce362 · Imported: 2026-12-17T12:49:07+00:00</p><h4>Evidence</h4><pre>{
+  &quot;technique&quot;: &quot;T1547.001&quot;,
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1547/001/&quot;,
+  &quot;observed&quot;: [
+    &quot;HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Demo&quot;
+  ],
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-a3a8c98d684088d1523ce362&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-a3a8c98d684088d1523ce362&quot;,
+      &quot;title&quot;: &quot;Capability lead: Run-key persistence string (T1547.001)&quot;,
+      &quot;summary&quot;: &quot;Observed statically in imports/strings; does not prove the code runs.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter static triage&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;low&quot;,
+      &quot;kind&quot;: &quot;capability&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;technique&quot;: &quot;T1547.001&quot;,
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1547/001/&quot;,
+        &quot;observed&quot;: [
+          &quot;HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Demo&quot;
+        ],
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Capability rule: classic process injection (T1055) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Combined import/string/disassembly features matched statically; does not prove the code runs.</div><dl class="meta"><div><dt>Severity</dt><dd>Low</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>capability_rule</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033</dd></div></dl><p>Source: ReverseHunter capability rules</p><p>Provenance: ReverseHunter · rh-2e883fda2d7f0afe36acfdca · Imported: 2026-12-17T12:49:07+00:00</p><h4>Evidence</h4><pre>{
+  &quot;technique&quot;: &quot;T1055&quot;,
+  &quot;namespace&quot;: &quot;injection&quot;,
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1055/&quot;,
+  &quot;observed&quot;: [
+    &quot;KERNEL32.dll!CreateRemoteThread&quot;,
+    &quot;KERNEL32.dll!VirtualAllocEx&quot;,
+    &quot;KERNEL32.dll!WriteProcessMemory&quot;
+  ],
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-2e883fda2d7f0afe36acfdca&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-2e883fda2d7f0afe36acfdca&quot;,
+      &quot;title&quot;: &quot;Capability rule: classic process injection (T1055)&quot;,
+      &quot;summary&quot;: &quot;Combined import/string/disassembly features matched statically; does not prove the code runs.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter capability rules&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;low&quot;,
+      &quot;kind&quot;: &quot;capability_rule&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;technique&quot;: &quot;T1055&quot;,
+        &quot;namespace&quot;: &quot;injection&quot;,
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1055/&quot;,
+        &quot;observed&quot;: [
+          &quot;KERNEL32.dll!CreateRemoteThread&quot;,
+          &quot;KERNEL32.dll!VirtualAllocEx&quot;,
+          &quot;KERNEL32.dll!WriteProcessMemory&quot;
+        ],
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Capability lead: Remote memory allocation (T1055) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><dl class="meta"><div><dt>Severity</dt><dd>Low</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>capability</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033</dd></div></dl><p>Source: ReverseHunter static triage</p><p>Provenance: ReverseHunter · rh-300ebca81e302bda094d852b · Imported: 2026-12-17T12:49:07+00:00</p><h4>Evidence</h4><pre>{
+  &quot;technique&quot;: &quot;T1055&quot;,
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1055/&quot;,
+  &quot;observed&quot;: [
+    &quot;KERNEL32.dll!CreateRemoteThread&quot;,
+    &quot;KERNEL32.dll!VirtualAllocEx&quot;,
+    &quot;KERNEL32.dll!WriteProcessMemory&quot;
+  ],
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-300ebca81e302bda094d852b&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-300ebca81e302bda094d852b&quot;,
+      &quot;title&quot;: &quot;Capability lead: Remote memory allocation (T1055)&quot;,
+      &quot;summary&quot;: &quot;Observed statically in imports/strings; does not prove the code runs.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter static triage&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;low&quot;,
+      &quot;kind&quot;: &quot;capability&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;technique&quot;: &quot;T1055&quot;,
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1055/&quot;,
+        &quot;observed&quot;: [
+          &quot;KERNEL32.dll!CreateRemoteThread&quot;,
+          &quot;KERNEL32.dll!VirtualAllocEx&quot;,
+          &quot;KERNEL32.dll!WriteProcessMemory&quot;
+        ],
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Capability rule: unpacking / deobfuscation surface (T1140) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Combined import/string/disassembly features matched statically; does not prove the code runs.</div><dl class="meta"><div><dt>Severity</dt><dd>Low</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>capability_rule</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033</dd></div></dl><p>Source: ReverseHunter capability rules</p><p>Provenance: ReverseHunter · rh-ce84a42f7320fd5240ae1a42 · Imported: 2026-12-17T12:49:07+00:00</p><h4>Evidence</h4><pre>{
+  &quot;technique&quot;: &quot;T1140&quot;,
+  &quot;namespace&quot;: &quot;defense-evasion&quot;,
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1140/&quot;,
+  &quot;observed&quot;: [
+    &quot;6 XOR string candidate(s)&quot;,
+    &quot;KERNEL32.dll!VirtualAllocEx&quot;
+  ],
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-ce84a42f7320fd5240ae1a42&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-ce84a42f7320fd5240ae1a42&quot;,
+      &quot;title&quot;: &quot;Capability rule: unpacking / deobfuscation surface (T1140)&quot;,
+      &quot;summary&quot;: &quot;Combined import/string/disassembly features matched statically; does not prove the code runs.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter capability rules&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;low&quot;,
+      &quot;kind&quot;: &quot;capability_rule&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;technique&quot;: &quot;T1140&quot;,
+        &quot;namespace&quot;: &quot;defense-evasion&quot;,
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1140/&quot;,
+        &quot;observed&quot;: [
+          &quot;6 XOR string candidate(s)&quot;,
+          &quot;KERNEL32.dll!VirtualAllocEx&quot;
+        ],
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Capability lead: Delay surface (T1497.003) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><dl class="meta"><div><dt>Severity</dt><dd>Low</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>capability</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033</dd></div></dl><p>Source: ReverseHunter static triage</p><p>Provenance: ReverseHunter · rh-9db5b886918fae20a27c4b9d · Imported: 2026-12-17T12:49:07+00:00</p><h4>Evidence</h4><pre>{
+  &quot;technique&quot;: &quot;T1497.003&quot;,
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1497/003/&quot;,
+  &quot;observed&quot;: [
+    &quot;KERNEL32.dll!Sleep&quot;
+  ],
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-9db5b886918fae20a27c4b9d&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-9db5b886918fae20a27c4b9d&quot;,
+      &quot;title&quot;: &quot;Capability lead: Delay surface (T1497.003)&quot;,
+      &quot;summary&quot;: &quot;Observed statically in imports/strings; does not prove the code runs.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter static triage&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;low&quot;,
+      &quot;kind&quot;: &quot;capability&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;technique&quot;: &quot;T1497.003&quot;,
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1497/003/&quot;,
+        &quot;observed&quot;: [
+          &quot;KERNEL32.dll!Sleep&quot;
+        ],
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Static triage: demo.exe (PE, 1509 bytes) <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Entropy 2.539; 2 sections; 5 imports; 16 strings. Sample was not executed. Capabilities are leads, not a verdict.</div><dl class="meta"><div><dt>Severity</dt><dd>Informational</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>static_triage</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-12-17T10:50:07+00:00</dd></div><div><dt>Entities</dt><dd>6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033, gateway.example.test, example.test, 192.0.2.42</dd></div></dl><p>Source: ReverseHunter static triage</p><p>Provenance: ReverseHunter · rh-a69542a33263168492be1d28 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;hashes&quot;: {
+    &quot;md5&quot;: &quot;da803867f1e3f8983e3049c29190bbcc&quot;,
+    &quot;sha1&quot;: &quot;0d468234ecb46f42f09cd193050ff17b012d752d&quot;,
+    &quot;sha256&quot;: &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+  },
+  &quot;entropy&quot;: 2.539,
+  &quot;sections&quot;: [
+    {
+      &quot;name&quot;: &quot;.text&quot;,
+      &quot;virtual_size&quot;: 120,
+      &quot;virtual_address&quot;: 4096,
+      &quot;raw_size&quot;: 512,
+      &quot;raw_offset&quot;: 512,
+      &quot;entropy&quot;: 0.95,
+      &quot;executable&quot;: true,
+      &quot;writable&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;.rdata&quot;,
+      &quot;virtual_size&quot;: 485,
+      &quot;virtual_address&quot;: 8192,
+      &quot;raw_size&quot;: 512,
+      &quot;raw_offset&quot;: 1024,
+      &quot;entropy&quot;: 4.491,
+      &quot;executable&quot;: false,
+      &quot;writable&quot;: false
+    }
+  ],
+  &quot;notes&quot;: [],
+  &quot;obfuscation&quot;: {
+    &quot;packers&quot;: [],
+    &quot;indicators&quot;: [
+      &quot;6 single-byte XOR string candidate(s) recovered (see xor_strings)&quot;
+    ],
+    &quot;overlay&quot;: {
+      &quot;size&quot;: 0,
+      &quot;offset&quot;: null
+    },
+    &quot;xor_strings&quot;: [
+      {
+        &quot;offset&quot;: 1180,
+        &quot;key&quot;: 32,
+        &quot;text&quot;: &quot;vIRTUALaLLOCeX    wRITEpROCESSmEMORY    cREATErEMOTEtHREAD    iSdEBUGGERpRESENT   sLEEP rEVERSEhUNTER&quot;,
+        &quot;score&quot;: 5,
+        &quot;encoding&quot;: &quot;xor-single-byte&quot;
+      },
+      {
+        &quot;offset&quot;: 1367,
+        &quot;key&quot;: 32,
+        &quot;text&quot;: &quot;hkcu|sOFTWARE|mICROSOFT|wINDOWS|cURRENTvERSION|rUN|dEMO gLOBAL|rEVERSEhUNTERdEMOmUTEX c&quot;,
+        &quot;score&quot;: 5,
+        &quot;encoding&quot;: &quot;xor-single-byte&quot;
+      },
+      {
+        &quot;offset&quot;: 1276,
+        &quot;key&quot;: 65,
+        &quot;text&quot;: &quot;4/5$3a28/5)$5(\&quot;a%$,.ala(/$35ma/$7$3a$9$\&quot;45$%A)5512{nn&amp; 5$6 8o$9 ,1-$o5$25n#$ \&quot;./ApxsoqosousA&quot;,
+        &quot;score&quot;: 3,
+        &quot;encoding&quot;: &quot;xor-single-byte&quot;
+      },
+      {
+        &quot;offset&quot;: 1276,
+        &quot;key&quot;: 73,
+        &quot;text&quot;: &quot;&lt;&#x27;=,;i:0&#x27;=!,= *i-,$&amp;idi &#x27;,;=ei&#x27;,?,;i,1,*&lt;=,-I!==9:sff.(=,&gt;(0g,1($9%,g=,:=f+,(*&amp;&#x27;Ixp{gyg{g}{I&quot;,
+        &quot;score&quot;: 3,
+        &quot;encoding&quot;: &quot;xor-single-byte&quot;
+      },
+      {
+        &quot;offset&quot;: 1276,
+        &quot;key&quot;: 78,
+        &quot;text&quot;: &quot;; :+&lt;n=7 :&amp;+:&#x27;-n*+#!ncn&#x27; +&lt;:bn +8+&lt;n+6+-;:+*N&amp;::&gt;=taa)/:+9/7`+6/#&gt;\&quot;+`:+=:a,+/-! N&quot;,
+        &quot;score&quot;: 3,
+        &quot;encoding&quot;: &quot;xor-single-byte&quot;
+      },
+      {
+        &quot;offset&quot;: 1305,
+        &quot;key&quot;: 83,
+        &quot;text&quot;: &quot;s=6%6!s6+60&amp;&#x27;67S;&#x27;&#x27;# i||42&#x27;6$2*}6+2&gt;#?6}&#x27;6 &#x27;|1620&lt;=Sbja}c}a}gaS&quot;,
+        &quot;score&quot;: 3,
+        &quot;encoding&quot;: &quot;xor-single-byte&quot;
+      }
+    ],
+    &quot;xor_scan&quot;: {
+      &quot;scanned_bytes&quot;: 1509,
+      &quot;truncated&quot;: false,
+      &quot;total_candidates&quot;: 6
+    }
+  },
+  &quot;disassembly&quot;: {
+    &quot;available&quot;: false,
+    &quot;arch&quot;: &quot;x86_64&quot;,
+    &quot;api_calls&quot;: [],
+    &quot;string_refs&quot;: [],
+    &quot;patterns&quot;: [],
+    &quot;reason&quot;: &quot;Capstone not installed or architecture unsupported&quot;
+  },
+  &quot;warnings&quot;: [],
+  &quot;executed&quot;: false,
+  &quot;verification&quot;: &quot;unverified&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;ReverseHunter&quot;,
+    &quot;external_id&quot;: &quot;rh-a69542a33263168492be1d28&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;rh-a69542a33263168492be1d28&quot;,
+      &quot;title&quot;: &quot;Static triage: demo.exe (PE, 1509 bytes)&quot;,
+      &quot;summary&quot;: &quot;Entropy 2.539; 2 sections; 5 imports; 16 strings. Sample was not executed. Capabilities are leads, not a verdict.&quot;,
+      &quot;source&quot;: &quot;ReverseHunter static triage&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-17T10:50:07+00:00&quot;,
+      &quot;severity&quot;: &quot;info&quot;,
+      &quot;kind&quot;: &quot;static_triage&quot;,
+      &quot;entity_values&quot;: [
+        &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;,
+        &quot;gateway.example.test&quot;,
+        &quot;example.test&quot;,
+        &quot;192.0.2.42&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;hashes&quot;: {
+          &quot;md5&quot;: &quot;da803867f1e3f8983e3049c29190bbcc&quot;,
+          &quot;sha1&quot;: &quot;0d468234ecb46f42f09cd193050ff17b012d752d&quot;,
+          &quot;sha256&quot;: &quot;6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033&quot;
+        },
+        &quot;entropy&quot;: 2.539,
+        &quot;sections&quot;: [
+          {
+            &quot;name&quot;: &quot;.text&quot;,
+            &quot;virtual_size&quot;: 120,
+            &quot;virtual_address&quot;: 4096,
+            &quot;raw_size&quot;: 512,
+            &quot;raw_offset&quot;: 512,
+            &quot;entropy&quot;: 0.95,
+            &quot;executable&quot;: true,
+            &quot;writable&quot;: false
+          },
+          {
+            &quot;name&quot;: &quot;.rdata&quot;,
+            &quot;virtual_size&quot;: 485,
+            &quot;virtual_address&quot;: 8192,
+            &quot;raw_size&quot;: 512,
+            &quot;raw_offset&quot;: 1024,
+            &quot;entropy&quot;: 4.491,
+            &quot;executable&quot;: false,
+            &quot;writable&quot;: false
+          }
+        ],
+        &quot;notes&quot;: [],
+        &quot;obfuscation&quot;: {
+          &quot;packers&quot;: [],
+          &quot;indicators&quot;: [
+            &quot;6 single-byte XOR string candidate(s) recovered (see xor_strings)&quot;
+          ],
+          &quot;overlay&quot;: {
+            &quot;size&quot;: 0,
+            &quot;offset&quot;: null
+          },
+          &quot;xor_strings&quot;: [
+            {
+              &quot;offset&quot;: 1180,
+              &quot;key&quot;: 32,
+              &quot;text&quot;: &quot;vIRTUALaLLOCeX    wRITEpROCESSmEMORY    cREATErEMOTEtHREAD    iSdEBUGGERpRESENT   sLEEP rEVERSEhUNTER&quot;,
+              &quot;score&quot;: 5,
+              &quot;encoding&quot;: &quot;xor-single-byte&quot;
+            },
+            {
+              &quot;offset&quot;: 1367,
+              &quot;key&quot;: 32,
+              &quot;text&quot;: &quot;hkcu|sOFTWARE|mICROSOFT|wINDOWS|cURRENTvERSION|rUN|dEMO gLOBAL|rEVERSEhUNTERdEMOmUTEX c&quot;,
+              &quot;score&quot;: 5,
+              &quot;encoding&quot;: &quot;xor-single-byte&quot;
+            },
+            {
+              &quot;offset&quot;: 1276,
+              &quot;key&quot;: 65,
+              &quot;text&quot;: &quot;4/5$3a28/5)$5(\&quot;a%$,.ala(/$35ma/$7$3a$9$\&quot;45$%A)5512{nn&amp; 5$6 8o$9 ,1-$o5$25n#$ \&quot;./ApxsoqosousA&quot;,
+              &quot;score&quot;: 3,
+              &quot;encoding&quot;: &quot;xor-single-byte&quot;
+            },
+            {
+              &quot;offset&quot;: 1276,
+              &quot;key&quot;: 73,
+              &quot;text&quot;: &quot;&lt;&#x27;=,;i:0&#x27;=!,= *i-,$&amp;idi &#x27;,;=ei&#x27;,?,;i,1,*&lt;=,-I!==9:sff.(=,&gt;(0g,1($9%,g=,:=f+,(*&amp;&#x27;Ixp{gyg{g}{I&quot;,
+              &quot;score&quot;: 3,
+              &quot;encoding&quot;: &quot;xor-single-byte&quot;
+            },
+            {
+              &quot;offset&quot;: 1276,
+              &quot;key&quot;: 78,
+              &quot;text&quot;: &quot;; :+&lt;n=7 :&amp;+:&#x27;-n*+#!ncn&#x27; +&lt;:bn +8+&lt;n+6+-;:+*N&amp;::&gt;=taa)/:+9/7`+6/#&gt;\&quot;+`:+=:a,+/-! N&quot;,
+              &quot;score&quot;: 3,
+              &quot;encoding&quot;: &quot;xor-single-byte&quot;
+            },
+            {
+              &quot;offset&quot;: 1305,
+              &quot;key&quot;: 83,
+              &quot;text&quot;: &quot;s=6%6!s6+60&amp;&#x27;67S;&#x27;&#x27;# i||42&#x27;6$2*}6+2&gt;#?6}&#x27;6 &#x27;|1620&lt;=Sbja}c}a}gaS&quot;,
+              &quot;score&quot;: 3,
+              &quot;encoding&quot;: &quot;xor-single-byte&quot;
+            }
+          ],
+          &quot;xor_scan&quot;: {
+            &quot;scanned_bytes&quot;: 1509,
+            &quot;truncated&quot;: false,
+            &quot;total_candidates&quot;: 6
+          }
+        },
+        &quot;disassembly&quot;: {
+          &quot;available&quot;: false,
+          &quot;arch&quot;: &quot;x86_64&quot;,
+          &quot;api_calls&quot;: [],
+          &quot;string_refs&quot;: [],
+          &quot;patterns&quot;: [],
+          &quot;reason&quot;: &quot;Capstone not installed or architecture unsupported&quot;
+        },
+        &quot;warnings&quot;: [],
+        &quot;executed&quot;: false,
+        &quot;verification&quot;: &quot;unverified&quot;
+      },
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;event_at&quot;: &quot;&quot;
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>[DEMO] Acme Gateway: aviso ficticio de phishing y C2 <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">DATOS FICTICIOS / FICTIONAL DATA. Simulated advisory: a fictional phishing lure impersonating Acme Gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (TEST-NET-1, documentation range). No real vulnerability, victim, actor or attribution is asserted. Aviso simulado: un señuelo ficticio de phishing que suplanta a Acme Gateway apunta a gateway.example.test, que en este ejercicio resuelve a 192.0.2.42 (TEST-NET-1, rango de documentación). No se afirma ninguna vulnerabilidad, víctima, actor ni atribución real.</div><dl class="meta"><div><dt>Severity</dt><dd>Informational</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>demo</dd></div><div><dt>event_at</dt><dd>2026-01-15T09:00:00+00:00</dd></div><div><dt>observed_at</dt><dd>2026-12-15T12:51:25+00:00</dd></div><div><dt>Entities</dt><dd>Acme Gateway, gateway.example.test</dd></div></dl><p>Source: demo · <a href="https://example.com/demo/hunter-advisory-001" rel="noopener noreferrer" target="_blank">https://example.com/demo/hunter-advisory-001</a></p><p>Provenance: WatchHunter · watchhunter:a2c451d1c7985a3246f72c7667575a04134ae1eb52e1d1c9d8902defe3a023b5:1 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;adapter&quot;: &quot;rss&quot;,
+  &quot;feed_id&quot;: &quot;hunter-demo-001&quot;,
+  &quot;demo&quot;: true,
+  &quot;severity_note&quot;: &quot;Informational unless an analyst validates impact&quot;,
+  &quot;watch_rule&quot;: &quot;DEMO · Acme Gateway&quot;,
+  &quot;watch_priority&quot;: &quot;high&quot;,
+  &quot;relevance_score&quot;: 65,
+  &quot;corroborating_sources&quot;: [
+    &quot;demo&quot;
+  ],
+  &quot;matches&quot;: [
+    {
+      &quot;term&quot;: &quot;Acme Gateway&quot;,
+      &quot;field&quot;: &quot;title&quot;,
+      &quot;excerpt&quot;: &quot;[demo] acme gateway: aviso ficticio de phishing y c2&quot;
+    },
+    {
+      &quot;term&quot;: &quot;Acme Gateway&quot;,
+      &quot;field&quot;: &quot;summary&quot;,
+      &quot;excerpt&quot;: &quot;nal data. simulated advisory: a fictional phishing lure impersonating acme gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (test-net-1, document&quot;
+    },
+    {
+      &quot;term&quot;: &quot;gateway.example.test&quot;,
+      &quot;field&quot;: &quot;summary&quot;,
+      &quot;excerpt&quot;: &quot;isory: a fictional phishing lure impersonating acme gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (test-net-1, documentation range). no real vulnerabi&quot;
+    }
+  ],
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;first_seen&quot;: &quot;2026-12-15T12:51:25+00:00&quot;,
+  &quot;last_seen&quot;: &quot;2026-12-15T12:51:25+00:00&quot;,
+  &quot;collection_scope&quot;: &quot;Public feed snapshot; not a complete historical archive&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;WatchHunter&quot;,
+    &quot;external_id&quot;: &quot;watchhunter:a2c451d1c7985a3246f72c7667575a04134ae1eb52e1d1c9d8902defe3a023b5:1&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T12:51:25+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;watchhunter:a2c451d1c7985a3246f72c7667575a04134ae1eb52e1d1c9d8902defe3a023b5:1&quot;,
+      &quot;title&quot;: &quot;[DEMO] Acme Gateway: aviso ficticio de phishing y C2&quot;,
+      &quot;summary&quot;: &quot;DATOS FICTICIOS / FICTIONAL DATA. Simulated advisory: a fictional phishing lure impersonating Acme Gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (TEST-NET-1, documentation range). No real vulnerability, victim, actor or attribution is asserted. Aviso simulado: un señuelo ficticio de phishing que suplanta a Acme Gateway apunta a gateway.example.test, que en este ejercicio resuelve a 192.0.2.42 (TEST-NET-1, rango de documentación). No se afirma ninguna vulnerabilidad, víctima, actor ni atribución real.&quot;,
+      &quot;source&quot;: &quot;demo&quot;,
+      &quot;source_url&quot;: &quot;https://example.com/demo/hunter-advisory-001&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-15T12:51:25+00:00&quot;,
+      &quot;event_at&quot;: &quot;2026-01-15T09:00:00+00:00&quot;,
+      &quot;entity_values&quot;: [
+        &quot;Acme Gateway&quot;,
+        &quot;gateway.example.test&quot;
+      ],
+      &quot;severity&quot;: &quot;info&quot;,
+      &quot;kind&quot;: &quot;demo&quot;,
+      &quot;evidence&quot;: {
+        &quot;adapter&quot;: &quot;rss&quot;,
+        &quot;feed_id&quot;: &quot;hunter-demo-001&quot;,
+        &quot;demo&quot;: true,
+        &quot;severity_note&quot;: &quot;Informational unless an analyst validates impact&quot;,
+        &quot;watch_rule&quot;: &quot;DEMO · Acme Gateway&quot;,
+        &quot;watch_priority&quot;: &quot;high&quot;,
+        &quot;relevance_score&quot;: 65,
+        &quot;corroborating_sources&quot;: [
+          &quot;demo&quot;
+        ],
+        &quot;matches&quot;: [
+          {
+            &quot;term&quot;: &quot;Acme Gateway&quot;,
+            &quot;field&quot;: &quot;title&quot;,
+            &quot;excerpt&quot;: &quot;[demo] acme gateway: aviso ficticio de phishing y c2&quot;
+          },
+          {
+            &quot;term&quot;: &quot;Acme Gateway&quot;,
+            &quot;field&quot;: &quot;summary&quot;,
+            &quot;excerpt&quot;: &quot;nal data. simulated advisory: a fictional phishing lure impersonating acme gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (test-net-1, document&quot;
+          },
+          {
+            &quot;term&quot;: &quot;gateway.example.test&quot;,
+            &quot;field&quot;: &quot;summary&quot;,
+            &quot;excerpt&quot;: &quot;isory: a fictional phishing lure impersonating acme gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (test-net-1, documentation range). no real vulnerabi&quot;
+          }
+        ],
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;first_seen&quot;: &quot;2026-12-15T12:51:25+00:00&quot;,
+        &quot;last_seen&quot;: &quot;2026-12-15T12:51:25+00:00&quot;,
+        &quot;collection_scope&quot;: &quot;Public feed snapshot; not a complete historical archive&quot;
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Coincidencia exacta de indicador <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.</div><dl class="meta"><div><dt>Severity</dt><dd>Medium</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>ioc_match</dd></div><div><dt>event_at</dt><dd>2026-01-15T10:03:00+00:00</dd></div><div><dt>observed_at</dt><dd>2026-12-15T11:07:22+00:00</dd></div><div><dt>Entities</dt><dd>gateway.example.test</dd></div></dl><p>Source: DetectionHunter</p><p>Provenance: DetectionHunter · dh-0ebbed3e0b872c1d1b8c · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;matched_field&quot;: &quot;destination_hostname&quot;,
+  &quot;explanation&quot;: &quot;Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.&quot;,
+  &quot;event&quot;: {
+    &quot;event_id&quot;: 3,
+    &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+    &quot;timestamp&quot;: &quot;2026-01-15T10:03:00Z&quot;,
+    &quot;computer&quot;: &quot;DEMO-PC&quot;,
+    &quot;image&quot;: &quot;C:\\Program Files\\Demo\\browser.exe&quot;,
+    &quot;destination_ip&quot;: &quot;192.0.2.42&quot;,
+    &quot;destination_hostname&quot;: &quot;gateway.example.test&quot;
+  },
+  &quot;attack_url&quot;: &quot;&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;DetectionHunter&quot;,
+    &quot;external_id&quot;: &quot;dh-0ebbed3e0b872c1d1b8c&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;dh-0ebbed3e0b872c1d1b8c&quot;,
+      &quot;title&quot;: &quot;Coincidencia exacta de indicador&quot;,
+      &quot;title_en&quot;: &quot;Exact indicator match&quot;,
+      &quot;summary&quot;: &quot;Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.&quot;,
+      &quot;severity&quot;: &quot;medium&quot;,
+      &quot;kind&quot;: &quot;ioc_match&quot;,
+      &quot;source&quot;: &quot;DetectionHunter&quot;,
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+      &quot;event_at&quot;: &quot;2026-01-15T10:03:00+00:00&quot;,
+      &quot;entity_values&quot;: [
+        &quot;gateway.example.test&quot;
+      ],
+      &quot;rule_id&quot;: &quot;IOC&quot;,
+      &quot;computer&quot;: &quot;DEMO-PC&quot;,
+      &quot;event_id&quot;: 3,
+      &quot;event_index&quot;: 4,
+      &quot;source_file&quot;: &quot;04-detectionhunter-events.jsonl&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_field&quot;: &quot;destination_hostname&quot;,
+        &quot;explanation&quot;: &quot;Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.&quot;,
+        &quot;event&quot;: {
+          &quot;event_id&quot;: 3,
+          &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+          &quot;timestamp&quot;: &quot;2026-01-15T10:03:00Z&quot;,
+          &quot;computer&quot;: &quot;DEMO-PC&quot;,
+          &quot;image&quot;: &quot;C:\\Program Files\\Demo\\browser.exe&quot;,
+          &quot;destination_ip&quot;: &quot;192.0.2.42&quot;,
+          &quot;destination_hostname&quot;: &quot;gateway.example.test&quot;
+        },
+        &quot;attack_url&quot;: &quot;&quot;
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>PowerShell con comando codificado <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.</div><dl class="meta"><div><dt>Severity</dt><dd>Medium</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>hypothesis</dd></div><div><dt>event_at</dt><dd>2026-01-15T10:04:00+00:00</dd></div><div><dt>observed_at</dt><dd>2026-12-15T11:07:22+00:00</dd></div><div><dt>Entities</dt><dd>—</dd></div></dl><p>Source: DetectionHunter</p><p>Provenance: DetectionHunter · dh-e6cab5c6fe3f8ba00ed7 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;matched_field&quot;: &quot;command_line&quot;,
+  &quot;explanation&quot;: &quot;command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.&quot;,
+  &quot;event&quot;: {
+    &quot;event_id&quot;: 1,
+    &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+    &quot;timestamp&quot;: &quot;2026-01-15T10:04:00Z&quot;,
+    &quot;computer&quot;: &quot;DEMO-PC&quot;,
+    &quot;image&quot;: &quot;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe&quot;,
+    &quot;parent_image&quot;: &quot;C:\\Program Files\\Microsoft Office\\WINWORD.EXE&quot;,
+    &quot;command_line&quot;: &quot;powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEQARQBNAE8AJwA=&quot;
+  },
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1059/001/&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;DetectionHunter&quot;,
+    &quot;external_id&quot;: &quot;dh-e6cab5c6fe3f8ba00ed7&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;dh-e6cab5c6fe3f8ba00ed7&quot;,
+      &quot;title&quot;: &quot;PowerShell con comando codificado&quot;,
+      &quot;title_en&quot;: &quot;Encoded PowerShell command&quot;,
+      &quot;summary&quot;: &quot;command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.&quot;,
+      &quot;severity&quot;: &quot;medium&quot;,
+      &quot;kind&quot;: &quot;hypothesis&quot;,
+      &quot;source&quot;: &quot;DetectionHunter&quot;,
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+      &quot;event_at&quot;: &quot;2026-01-15T10:04:00+00:00&quot;,
+      &quot;entity_values&quot;: [],
+      &quot;rule_id&quot;: &quot;DH-001&quot;,
+      &quot;computer&quot;: &quot;DEMO-PC&quot;,
+      &quot;event_id&quot;: 1,
+      &quot;event_index&quot;: 5,
+      &quot;source_file&quot;: &quot;04-detectionhunter-events.jsonl&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_field&quot;: &quot;command_line&quot;,
+        &quot;explanation&quot;: &quot;command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.&quot;,
+        &quot;event&quot;: {
+          &quot;event_id&quot;: 1,
+          &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+          &quot;timestamp&quot;: &quot;2026-01-15T10:04:00Z&quot;,
+          &quot;computer&quot;: &quot;DEMO-PC&quot;,
+          &quot;image&quot;: &quot;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe&quot;,
+          &quot;parent_image&quot;: &quot;C:\\Program Files\\Microsoft Office\\WINWORD.EXE&quot;,
+          &quot;command_line&quot;: &quot;powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEQARQBNAE8AJwA=&quot;
+        },
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1059/001/&quot;
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Office inicia intérprete o utilidad de ejecución <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.</div><dl class="meta"><div><dt>Severity</dt><dd>High</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>hypothesis</dd></div><div><dt>event_at</dt><dd>2026-01-15T10:04:00+00:00</dd></div><div><dt>observed_at</dt><dd>2026-12-15T11:07:22+00:00</dd></div><div><dt>Entities</dt><dd>—</dd></div></dl><p>Source: DetectionHunter</p><p>Provenance: DetectionHunter · dh-443df5ab6f4f1ea0ebd9 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;matched_field&quot;: &quot;parent_image + image&quot;,
+  &quot;explanation&quot;: &quot;parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.&quot;,
+  &quot;event&quot;: {
+    &quot;event_id&quot;: 1,
+    &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+    &quot;timestamp&quot;: &quot;2026-01-15T10:04:00Z&quot;,
+    &quot;computer&quot;: &quot;DEMO-PC&quot;,
+    &quot;image&quot;: &quot;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe&quot;,
+    &quot;parent_image&quot;: &quot;C:\\Program Files\\Microsoft Office\\WINWORD.EXE&quot;,
+    &quot;command_line&quot;: &quot;powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEQARQBNAE8AJwA=&quot;
+  },
+  &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1204/002/&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;DetectionHunter&quot;,
+    &quot;external_id&quot;: &quot;dh-443df5ab6f4f1ea0ebd9&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;dh-443df5ab6f4f1ea0ebd9&quot;,
+      &quot;title&quot;: &quot;Office inicia intérprete o utilidad de ejecución&quot;,
+      &quot;title_en&quot;: &quot;Office starts an interpreter or execution utility&quot;,
+      &quot;summary&quot;: &quot;parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.&quot;,
+      &quot;severity&quot;: &quot;high&quot;,
+      &quot;kind&quot;: &quot;hypothesis&quot;,
+      &quot;source&quot;: &quot;DetectionHunter&quot;,
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+      &quot;event_at&quot;: &quot;2026-01-15T10:04:00+00:00&quot;,
+      &quot;entity_values&quot;: [],
+      &quot;rule_id&quot;: &quot;DH-003&quot;,
+      &quot;computer&quot;: &quot;DEMO-PC&quot;,
+      &quot;event_id&quot;: 1,
+      &quot;event_index&quot;: 5,
+      &quot;source_file&quot;: &quot;04-detectionhunter-events.jsonl&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_field&quot;: &quot;parent_image + image&quot;,
+        &quot;explanation&quot;: &quot;parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.&quot;,
+        &quot;event&quot;: {
+          &quot;event_id&quot;: 1,
+          &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+          &quot;timestamp&quot;: &quot;2026-01-15T10:04:00Z&quot;,
+          &quot;computer&quot;: &quot;DEMO-PC&quot;,
+          &quot;image&quot;: &quot;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe&quot;,
+          &quot;parent_image&quot;: &quot;C:\\Program Files\\Microsoft Office\\WINWORD.EXE&quot;,
+          &quot;command_line&quot;: &quot;powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAEQARQBNAE8AJwA=&quot;
+        },
+        &quot;attack_url&quot;: &quot;https://attack.mitre.org/techniques/T1204/002/&quot;
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Coincidencia exacta de indicador <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.</div><dl class="meta"><div><dt>Severity</dt><dd>Medium</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>ioc_match</dd></div><div><dt>event_at</dt><dd>2026-01-15T10:02:00+00:00</dd></div><div><dt>observed_at</dt><dd>2026-12-15T11:07:22+00:00</dd></div><div><dt>Entities</dt><dd>gateway.example.test</dd></div></dl><p>Source: DetectionHunter</p><p>Provenance: DetectionHunter · dh-a83c598dd45fc51de7c3 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;matched_field&quot;: &quot;query_name&quot;,
+  &quot;explanation&quot;: &quot;Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.&quot;,
+  &quot;event&quot;: {
+    &quot;event_id&quot;: 22,
+    &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+    &quot;timestamp&quot;: &quot;2026-01-15T10:02:00Z&quot;,
+    &quot;computer&quot;: &quot;DEMO-PC&quot;,
+    &quot;image&quot;: &quot;C:\\Program Files\\Demo\\browser.exe&quot;,
+    &quot;query_name&quot;: &quot;gateway.example.test&quot;
+  },
+  &quot;attack_url&quot;: &quot;&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;DetectionHunter&quot;,
+    &quot;external_id&quot;: &quot;dh-a83c598dd45fc51de7c3&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;dh-a83c598dd45fc51de7c3&quot;,
+      &quot;title&quot;: &quot;Coincidencia exacta de indicador&quot;,
+      &quot;title_en&quot;: &quot;Exact indicator match&quot;,
+      &quot;summary&quot;: &quot;Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.&quot;,
+      &quot;severity&quot;: &quot;medium&quot;,
+      &quot;kind&quot;: &quot;ioc_match&quot;,
+      &quot;source&quot;: &quot;DetectionHunter&quot;,
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+      &quot;event_at&quot;: &quot;2026-01-15T10:02:00+00:00&quot;,
+      &quot;entity_values&quot;: [
+        &quot;gateway.example.test&quot;
+      ],
+      &quot;rule_id&quot;: &quot;IOC&quot;,
+      &quot;computer&quot;: &quot;DEMO-PC&quot;,
+      &quot;event_id&quot;: 22,
+      &quot;event_index&quot;: 3,
+      &quot;source_file&quot;: &quot;04-detectionhunter-events.jsonl&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_field&quot;: &quot;query_name&quot;,
+        &quot;explanation&quot;: &quot;Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.&quot;,
+        &quot;event&quot;: {
+          &quot;event_id&quot;: 22,
+          &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+          &quot;timestamp&quot;: &quot;2026-01-15T10:02:00Z&quot;,
+          &quot;computer&quot;: &quot;DEMO-PC&quot;,
+          &quot;image&quot;: &quot;C:\\Program Files\\Demo\\browser.exe&quot;,
+          &quot;query_name&quot;: &quot;gateway.example.test&quot;
+        },
+        &quot;attack_url&quot;: &quot;&quot;
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>Coincidencia exacta de indicador <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.</div><dl class="meta"><div><dt>Severity</dt><dd>Medium</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>ioc_match</dd></div><div><dt>event_at</dt><dd>2026-01-15T10:03:00+00:00</dd></div><div><dt>observed_at</dt><dd>2026-12-15T11:07:22+00:00</dd></div><div><dt>Entities</dt><dd>192.0.2.42</dd></div></dl><p>Source: DetectionHunter</p><p>Provenance: DetectionHunter · dh-cbb12b3e59fc9d44b4ad · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;matched_field&quot;: &quot;destination_ip&quot;,
+  &quot;explanation&quot;: &quot;Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.&quot;,
+  &quot;event&quot;: {
+    &quot;event_id&quot;: 3,
+    &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+    &quot;timestamp&quot;: &quot;2026-01-15T10:03:00Z&quot;,
+    &quot;computer&quot;: &quot;DEMO-PC&quot;,
+    &quot;image&quot;: &quot;C:\\Program Files\\Demo\\browser.exe&quot;,
+    &quot;destination_ip&quot;: &quot;192.0.2.42&quot;,
+    &quot;destination_hostname&quot;: &quot;gateway.example.test&quot;
+  },
+  &quot;attack_url&quot;: &quot;&quot;,
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;DetectionHunter&quot;,
+    &quot;external_id&quot;: &quot;dh-cbb12b3e59fc9d44b4ad&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;dh-cbb12b3e59fc9d44b4ad&quot;,
+      &quot;title&quot;: &quot;Coincidencia exacta de indicador&quot;,
+      &quot;title_en&quot;: &quot;Exact indicator match&quot;,
+      &quot;summary&quot;: &quot;Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.&quot;,
+      &quot;severity&quot;: &quot;medium&quot;,
+      &quot;kind&quot;: &quot;ioc_match&quot;,
+      &quot;source&quot;: &quot;DetectionHunter&quot;,
+      &quot;source_url&quot;: &quot;&quot;,
+      &quot;observed_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+      &quot;event_at&quot;: &quot;2026-01-15T10:03:00+00:00&quot;,
+      &quot;entity_values&quot;: [
+        &quot;192.0.2.42&quot;
+      ],
+      &quot;rule_id&quot;: &quot;IOC&quot;,
+      &quot;computer&quot;: &quot;DEMO-PC&quot;,
+      &quot;event_id&quot;: 3,
+      &quot;event_index&quot;: 4,
+      &quot;source_file&quot;: &quot;04-detectionhunter-events.jsonl&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_field&quot;: &quot;destination_ip&quot;,
+        &quot;explanation&quot;: &quot;Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.&quot;,
+        &quot;event&quot;: {
+          &quot;event_id&quot;: 3,
+          &quot;provider&quot;: &quot;Microsoft-Windows-Sysmon&quot;,
+          &quot;timestamp&quot;: &quot;2026-01-15T10:03:00Z&quot;,
+          &quot;computer&quot;: &quot;DEMO-PC&quot;,
+          &quot;image&quot;: &quot;C:\\Program Files\\Demo\\browser.exe&quot;,
+          &quot;destination_ip&quot;: &quot;192.0.2.42&quot;,
+          &quot;destination_hostname&quot;: &quot;gateway.example.test&quot;
+        },
+        &quot;attack_url&quot;: &quot;&quot;
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>dns · gateway.example.test <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.</div><dl class="meta"><div><dt>Severity</dt><dd>Informational</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>osint-reference</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-01-15T09:45:00+00:00</dd></div><div><dt>Entities</dt><dd>gateway.example.test</dd></div></dl><p>Source: dns · <a href="https://www.dnspython.org" rel="noopener noreferrer" target="_blank">https://www.dnspython.org</a></p><p>Provenance: InfoHunter · osint:a9f2841a3e68cf0b89a45f475a25cc5bcef9465f1ae11b128c80478378deee2a · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;search_type&quot;: &quot;Dominio&quot;,
+  &quot;state&quot;: &quot;success&quot;,
+  &quot;data&quot;: {
+    &quot;synthetic&quot;: true,
+    &quot;A&quot;: [
+      &quot;192.0.2.42&quot;
+    ],
+    &quot;note&quot;: &quot;DEMO fixture: invented DNS answer in TEST-NET-1 documentation range; not a real lookup.&quot;
+  },
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;InfoHunter&quot;,
+    &quot;external_id&quot;: &quot;osint:a9f2841a3e68cf0b89a45f475a25cc5bcef9465f1ae11b128c80478378deee2a&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;osint:a9f2841a3e68cf0b89a45f475a25cc5bcef9465f1ae11b128c80478378deee2a&quot;,
+      &quot;title&quot;: &quot;dns · gateway.example.test&quot;,
+      &quot;summary&quot;: &quot;Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.&quot;,
+      &quot;source&quot;: &quot;dns&quot;,
+      &quot;source_url&quot;: &quot;https://www.dnspython.org&quot;,
+      &quot;observed_at&quot;: &quot;2026-01-15T09:45:00+00:00&quot;,
+      &quot;event_at&quot;: &quot;&quot;,
+      &quot;entity_values&quot;: [
+        &quot;gateway.example.test&quot;
+      ],
+      &quot;severity&quot;: &quot;info&quot;,
+      &quot;kind&quot;: &quot;osint-reference&quot;,
+      &quot;evidence&quot;: {
+        &quot;search_type&quot;: &quot;Dominio&quot;,
+        &quot;state&quot;: &quot;success&quot;,
+        &quot;data&quot;: {
+          &quot;synthetic&quot;: true,
+          &quot;A&quot;: [
+            &quot;192.0.2.42&quot;
+          ],
+          &quot;note&quot;: &quot;DEMO fixture: invented DNS answer in TEST-NET-1 documentation range; not a real lookup.&quot;
+        }
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>whois · gateway.example.test <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.</div><dl class="meta"><div><dt>Severity</dt><dd>Informational</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>osint-reference</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-01-15T09:45:00+00:00</dd></div><div><dt>Entities</dt><dd>gateway.example.test</dd></div></dl><p>Source: whois · <a href="https://lookup.icann.org" rel="noopener noreferrer" target="_blank">https://lookup.icann.org</a></p><p>Provenance: InfoHunter · osint:1a4877f934531fc37c5d767d643c0846cec40fe337f30a53302f042c480d6ff0 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;search_type&quot;: &quot;Dominio&quot;,
+  &quot;state&quot;: &quot;success&quot;,
+  &quot;data&quot;: {
+    &quot;synthetic&quot;: true,
+    &quot;registrar&quot;: &quot;DEMO Registrar (fictional)&quot;,
+    &quot;created&quot;: &quot;2026-01-10&quot;,
+    &quot;note&quot;: &quot;DEMO fixture: invented registration data for training; not a real lookup.&quot;
+  },
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;InfoHunter&quot;,
+    &quot;external_id&quot;: &quot;osint:1a4877f934531fc37c5d767d643c0846cec40fe337f30a53302f042c480d6ff0&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;osint:1a4877f934531fc37c5d767d643c0846cec40fe337f30a53302f042c480d6ff0&quot;,
+      &quot;title&quot;: &quot;whois · gateway.example.test&quot;,
+      &quot;summary&quot;: &quot;Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.&quot;,
+      &quot;source&quot;: &quot;whois&quot;,
+      &quot;source_url&quot;: &quot;https://lookup.icann.org&quot;,
+      &quot;observed_at&quot;: &quot;2026-01-15T09:45:00+00:00&quot;,
+      &quot;event_at&quot;: &quot;&quot;,
+      &quot;entity_values&quot;: [
+        &quot;gateway.example.test&quot;
+      ],
+      &quot;severity&quot;: &quot;info&quot;,
+      &quot;kind&quot;: &quot;osint-reference&quot;,
+      &quot;evidence&quot;: {
+        &quot;search_type&quot;: &quot;Dominio&quot;,
+        &quot;state&quot;: &quot;success&quot;,
+        &quot;data&quot;: {
+          &quot;synthetic&quot;: true,
+          &quot;registrar&quot;: &quot;DEMO Registrar (fictional)&quot;,
+          &quot;created&quot;: &quot;2026-01-10&quot;,
+          &quot;note&quot;: &quot;DEMO fixture: invented registration data for training; not a real lookup.&quot;
+        }
+      }
+    }
+  }
+}</pre></article><article class="finding finding-unverified"><h3>DEMO Synthetic Actor <span class="badge badge-unverified">⚠ Unverified</span></h3><div class="text">DEMO: fictional actor invented for the Hunter suite end-to-end demo. Techniques T1566 (Phishing) and T1071.001 (Web Protocols) are generic MITRE ATT&amp;CK references used as training context only; no real group, campaign or attribution is asserted. / Actor ficticio inventado para la demo; las tecnicas son referencias genericas de MITRE ATT&amp;CK como contexto de formacion, sin atribucion real.</div><dl class="meta"><div><dt>Severity</dt><dd>Informational</dd></div><div><dt>Analyst confidence</dt><dd>Unassessed</dd></div><div><dt>Validation</dt><dd>Unverified (unverified)</dd></div><div><dt>Kind</dt><dd>threat-group-reference</dd></div><div><dt>event_at</dt><dd>—</dd></div><div><dt>observed_at</dt><dd>2026-01-15T09:30:00+00:00</dd></div><div><dt>Entities</dt><dd>DEMO Synthetic Actor, Fictional training actor</dd></div></dl><p>Source: MITRE ATT&amp;CK · <a href="https://example.com/demo/synthetic-actor" rel="noopener noreferrer" target="_blank">https://example.com/demo/synthetic-actor</a></p><p>Provenance: APTHunter · attack-group:SYNTHETIC-001 · Imported: 2026-12-17T12:49:06+00:00</p><h4>Evidence</h4><pre>{
+  &quot;id&quot;: &quot;SYNTHETIC-001&quot;,
+  &quot;aliases&quot;: [
+    &quot;Fictional training actor&quot;
+  ],
+  &quot;techniques&quot;: [
+    {
+      &quot;id&quot;: &quot;T1566&quot;,
+      &quot;name&quot;: &quot;Phishing&quot;
+    },
+    {
+      &quot;id&quot;: &quot;T1071.001&quot;,
+      &quot;name&quot;: &quot;Application Layer Protocol: Web Protocols&quot;
+    }
+  ],
+  &quot;malware&quot;: [],
+  &quot;tools&quot;: [],
+  &quot;campaigns&quot;: [],
+  &quot;_casehunter_import&quot;: {
+    &quot;producer&quot;: &quot;APTHunter&quot;,
+    &quot;external_id&quot;: &quot;attack-group:SYNTHETIC-001&quot;,
+    &quot;exported_at&quot;: &quot;2026-12-15T11:07:22+00:00&quot;,
+    &quot;original_record&quot;: {
+      &quot;id&quot;: &quot;attack-group:SYNTHETIC-001&quot;,
+      &quot;title&quot;: &quot;DEMO Synthetic Actor&quot;,
+      &quot;summary&quot;: &quot;DEMO: fictional actor invented for the Hunter suite end-to-end demo. Techniques T1566 (Phishing) and T1071.001 (Web Protocols) are generic MITRE ATT&amp;CK references used as training context only; no real group, campaign or attribution is asserted. / Actor ficticio inventado para la demo; las tecnicas son referencias genericas de MITRE ATT&amp;CK como contexto de formacion, sin atribucion real.&quot;,
+      &quot;source&quot;: &quot;MITRE ATT&amp;CK&quot;,
+      &quot;source_url&quot;: &quot;https://example.com/demo/synthetic-actor&quot;,
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:00+00:00&quot;,
+      &quot;event_at&quot;: &quot;&quot;,
+      &quot;severity&quot;: &quot;info&quot;,
+      &quot;kind&quot;: &quot;threat-group-reference&quot;,
+      &quot;entity_values&quot;: [
+        &quot;DEMO Synthetic Actor&quot;,
+        &quot;Fictional training actor&quot;
+      ],
+      &quot;evidence&quot;: {
+        &quot;id&quot;: &quot;SYNTHETIC-001&quot;,
+        &quot;aliases&quot;: [
+          &quot;Fictional training actor&quot;
+        ],
+        &quot;techniques&quot;: [
+          {
+            &quot;id&quot;: &quot;T1566&quot;,
+            &quot;name&quot;: &quot;Phishing&quot;
+          },
+          {
+            &quot;id&quot;: &quot;T1071.001&quot;,
+            &quot;name&quot;: &quot;Application Layer Protocol: Web Protocols&quot;
+          }
+        ],
+        &quot;malware&quot;: [],
+        &quot;tools&quot;: [],
+        &quot;campaigns&quot;: []
+      }
+    }
+  }
+}</pre></article></section><section><h2>Entities and links (14)</h2><ul><li>Domain: example.test — ReverseHunter static triage</li><li>Domain: gateway.example.test — gateway.example.test</li><li>Email: demo@example.test — ReverseHunter static triage</li><li>MD5 hash: da803867f1e3f8983e3049c29190bbcc — Analysed file hash (not executed)</li><li>SHA-1 hash: 0d468234ecb46f42f09cd193050ff17b012d752d — Analysed file hash (not executed)</li><li>SHA-256 hash: 6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033 — Analysed file hash (not executed)</li><li>IP address: 192.0.2.42 — DetectionHunter input indicator</li><li>Keyword: Acme Gateway — DEMO · Acme Gateway</li><li>Keyword: gateway.example.test — DEMO · Acme Gateway</li><li>Mutex: Global\ReverseHunterDemoMutex — ReverseHunter static triage</li><li>Mutex: Local\demo.dat — ReverseHunter static triage</li><li>Registry key: HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Demo — ReverseHunter static triage</li><li>Threat actor (source label): DEMO Synthetic Actor — DEMO Synthetic Actor</li><li>URL: <a href="https://gateway.example.test/beacon" rel="noopener noreferrer" target="_blank">https://gateway.example.test/beacon</a> — ReverseHunter static triage</li></ul><h3>Links (analyst annotations) (0)</h3><p class="muted">This case has no links.</p><p class="muted">A link does not prove causation or attribution.</p></section><section><h2>Timeline (22)</h2><ul class="timeline"><li>2026-01-15T09:00:00+00:00 · Event time · <strong>[DEMO] Acme Gateway: aviso ficticio de phishing y C2</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">DATOS FICTICIOS / FICTIONAL DATA. Simulated advisory: a fictional phishing lure impersonating Acme Gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (TEST-NET-1, documentation range). No real vulnerability, victim, actor or attribution is asserted. Aviso simulado: un señuelo ficticio de phishing que suplanta a Acme Gateway apunta a gateway.example.test, que en este ejercicio resuelve a 192.0.2.42 (TEST-NET-1, rango de documentación). No se afirma ninguna vulnerabilidad, víctima, actor ni atribución real.</div><div class="muted">Provenance: WatchHunter</div></li><li>2026-01-15T09:30:00+00:00 · Observation time · <strong>DEMO Synthetic Actor</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">DEMO: fictional actor invented for the Hunter suite end-to-end demo. Techniques T1566 (Phishing) and T1071.001 (Web Protocols) are generic MITRE ATT&amp;CK references used as training context only; no real group, campaign or attribution is asserted. / Actor ficticio inventado para la demo; las tecnicas son referencias genericas de MITRE ATT&amp;CK como contexto de formacion, sin atribucion real.</div><div class="muted">Provenance: APTHunter</div></li><li>2026-01-15T09:45:00+00:00 · Observation time · <strong>whois · gateway.example.test</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.</div><div class="muted">Provenance: InfoHunter</div></li><li>2026-01-15T09:45:00+00:00 · Observation time · <strong>dns · gateway.example.test</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Public OSINT source returned results for gateway.example.test. Verify original context; matching handles do not establish identity.</div><div class="muted">Provenance: InfoHunter</div></li><li>2026-01-15T10:02:00+00:00 · Event time · <strong>Coincidencia exacta de indicador</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-01-15T10:03:00+00:00 · Event time · <strong>Coincidencia exacta de indicador</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-01-15T10:03:00+00:00 · Event time · <strong>Coincidencia exacta de indicador</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-01-15T10:04:00+00:00 · Event time · <strong>Office inicia intérprete o utilidad de ejecución</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-01-15T10:04:00+00:00 · Event time · <strong>PowerShell con comando codificado</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-12-15T11:07:22+00:00 · Observation time · <strong>Coincidencia exacta de indicador</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Coincidencia exacta / Exact ip match: 192.0.2.42; field=destination_ip. Verificar contexto / Verify context.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-12-15T11:07:22+00:00 · Observation time · <strong>Coincidencia exacta de indicador</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Coincidencia exacta / Exact domain match: gateway.example.test; field=query_name. Verificar contexto / Verify context.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-12-15T11:07:22+00:00 · Observation time · <strong>Office inicia intérprete o utilidad de ejecución</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">parent_image + image: aplicación Office inicia intérprete o binario de ejecución / Office starts an interpreter or execution utility.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-12-15T11:07:22+00:00 · Observation time · <strong>PowerShell con comando codificado</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">command_line: PowerShell con argumento de comando codificado / PowerShell encoded command flag and payload.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-12-15T11:07:22+00:00 · Observation time · <strong>Coincidencia exacta de indicador</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Coincidencia exacta / Exact domain match: gateway.example.test; field=destination_hostname. Verificar contexto / Verify context.</div><div class="muted">Provenance: DetectionHunter</div></li><li>2026-12-15T12:51:25+00:00 · Observation time · <strong>[DEMO] Acme Gateway: aviso ficticio de phishing y C2</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">DATOS FICTICIOS / FICTIONAL DATA. Simulated advisory: a fictional phishing lure impersonating Acme Gateway points to gateway.example.test, which resolves in this exercise to 192.0.2.42 (TEST-NET-1, documentation range). No real vulnerability, victim, actor or attribution is asserted. Aviso simulado: un señuelo ficticio de phishing que suplanta a Acme Gateway apunta a gateway.example.test, que en este ejercicio resuelve a 192.0.2.42 (TEST-NET-1, rango de documentación). No se afirma ninguna vulnerabilidad, víctima, actor ni atribución real.</div><div class="muted">Provenance: WatchHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Static triage: demo.exe (PE, 1509 bytes)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Entropy 2.539; 2 sections; 5 imports; 16 strings. Sample was not executed. Capabilities are leads, not a verdict.</div><div class="muted">Provenance: ReverseHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Capability lead: Delay surface (T1497.003)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><div class="muted">Provenance: ReverseHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Capability rule: unpacking / deobfuscation surface (T1140)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Combined import/string/disassembly features matched statically; does not prove the code runs.</div><div class="muted">Provenance: ReverseHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Capability lead: Remote memory allocation (T1055)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><div class="muted">Provenance: ReverseHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Capability rule: classic process injection (T1055)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Combined import/string/disassembly features matched statically; does not prove the code runs.</div><div class="muted">Provenance: ReverseHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Capability lead: Run-key persistence string (T1547.001)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><div class="muted">Provenance: ReverseHunter</div></li><li>2026-12-17T10:50:07+00:00 · Observation time · <strong>Capability lead: Debugger check (T1622)</strong> <span class="badge badge-unverified">⚠ Unverified</span><div class="text">Observed statically in imports/strings; does not prove the code runs.</div><div class="muted">Provenance: ReverseHunter</div></li></ul></section><section><h2>Sources and provenance (7)</h2><ul><li>ReverseHunter static triage · Provenance: ReverseHunter · 5 finding(s)</li><li>ReverseHunter capability rules · Provenance: ReverseHunter · 2 finding(s)</li><li>demo · <a href="https://example.com/demo/hunter-advisory-001" rel="noopener noreferrer" target="_blank">https://example.com/demo/hunter-advisory-001</a> · Provenance: WatchHunter · 1 finding(s)</li><li>DetectionHunter · Provenance: DetectionHunter · 5 finding(s)</li><li>dns · <a href="https://www.dnspython.org" rel="noopener noreferrer" target="_blank">https://www.dnspython.org</a> · Provenance: InfoHunter · 1 finding(s)</li><li>whois · <a href="https://lookup.icann.org" rel="noopener noreferrer" target="_blank">https://lookup.icann.org</a> · Provenance: InfoHunter · 1 finding(s)</li><li>MITRE ATT&amp;CK · <a href="https://example.com/demo/synthetic-actor" rel="noopener noreferrer" target="_blank">https://example.com/demo/synthetic-actor</a> · Provenance: APTHunter · 1 finding(s)</li></ul><p class="muted">Full provenance for each finding (producer, external ID and import time) is shown with the finding. URLs were not downloaded to generate this report.</p></section><section><h2>Evidence attachments and chain of custody (0)</h2><p class="muted">This case has no evidence attachments.</p><p class="muted">This report includes the metadata of each attachment, SHA-256 and custody log, but not the file contents. The hash lets you check that a file has not changed since it was added if the log itself is unaltered; it does not prove the origin or authenticity of the content, and the actor of each event is analyst-declared text, with no accounts or signatures.</p></section><section><h2>Notes (0)</h2><p class="muted">This case has no notes.</p></section></body></html>

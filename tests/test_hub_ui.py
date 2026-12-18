@@ -1,6 +1,5 @@
 """Hub UI flows with isolated files and mocked process/network boundaries."""
 import io
-import json
 import os
 import sqlite3
 import tempfile
@@ -11,10 +10,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
-from hunter_common import make_bundle
+
 import hunter_bridge as bridge
-from huntersuite.config import APPS, backup_targets
+from hunter_common import make_bundle
 from huntersuite import backups
+from huntersuite.config import APPS, backup_targets
 
 
 class HubInterfaceTests(unittest.TestCase):
@@ -97,7 +97,10 @@ class HubInterfaceTests(unittest.TestCase):
         self.assertEqual({call.args[0] for call in self.prepare.call_args_list}, set(APPS))
         self.status.side_effect = lambda name: {'app': name, 'port': APPS[name], 'running': True, 'port_busy': True, 'managed': name == 'CaseHunter', 'pid': 12345}
         self.app.run()
-        next(field for field in self.app.checkbox if field.label == 'Confirmar detener las gestionadas').check()
+        self.assertTrue(self.button('Detener aplicaciones gestionadas').disabled)
+        next(field for field in self.app.checkbox if field.label == 'Confirmar detener las gestionadas').check().run()
+        self.assert_clean()
+        self.assertFalse(self.button('Detener aplicaciones gestionadas').disabled)
         self.button('Detener aplicaciones gestionadas').click().run()
         self.assert_clean()
         self.stop.assert_called_once_with('CaseHunter')
