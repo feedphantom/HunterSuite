@@ -9,14 +9,18 @@ See `RELEASING.md` for how a release is cut.
 
 ### Added
 
-- Unified `hunter` CLI (`python hunter.py ...`, docs in
-  `docs/cli.md`): `estado` (pinned vs installed versions, ports,
-  shared-index summary, `--json`), `buscar` over the local index,
-  `analizar` reusing the InfoHunter/APTHunter/WatchHunter CLIs and
-  adding DetectionHunter/ReverseHunter runners (static triage, the
-  sample is never executed), and `exportar` for bundles, cases and
-  the index as printable HTML/Markdown/CSV/JSON with TLP marking.
-  Local-first: no downloads, missing checkouts are a clear error.
+- Suite health view (**Salud / Health**, ES/EN): local read-only snapshot
+  with installed vs pinned versions, installation/running state, data
+  sizes and modification times, index/delivery counts, WatchHunter
+  collector last activity and drift warnings. The only network action is
+  the explicit newer-release check against the GitHub releases API, which
+  reports and never installs; failures are shown, not hidden.
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux.
+- Static suite page in `docs/index.html` (seven tools, demo, pinned
+  releases, ES summary, no external resources), ready for GitHub Pages
+  from `main`/`docs` once enabled in repository settings.
+- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
+  tab, synthetic reproducers only) and issue/PR templates.
 
 ### Changed
 
