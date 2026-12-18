@@ -3,10 +3,44 @@
 All notable changes to HunterSuite are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-See `RELEASING.md` for how a release is cut; no tag or GitHub Release has
-been published yet.
+See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
+
+### Added
+
+- Suite health view (**Salud / Health**, ES/EN): local read-only snapshot
+  with installed vs pinned versions, installation/running state, data
+  sizes and modification times, index/delivery counts, WatchHunter
+  collector last activity and drift warnings. The only network action is
+  the explicit newer-release check against the GitHub releases API, which
+  reports and never installs; failures are shown, not hidden.
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux.
+- Static suite page in `docs/index.html` (seven tools, demo, pinned
+  releases, ES summary, no external resources), ready for GitHub Pages
+  from `main`/`docs` once enabled in repository settings.
+- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
+  tab, synthetic reproducers only) and issue/PR templates.
+- Unified `hunter` CLI (`python hunter.py ...`, docs in
+  `docs/cli.md`): `estado` (pinned vs installed versions, ports,
+  shared-index summary, `--json`), `buscar` over the local index,
+  `analizar` reusing the InfoHunter/APTHunter/WatchHunter CLIs and
+  adding DetectionHunter/ReverseHunter runners (static triage, the
+  sample is never executed), and `exportar` for bundles, cases and
+  the index as printable HTML/Markdown/CSV/JSON with TLP marking.
+  Local-first: no downloads, missing checkouts are a clear error.
+
+### Changed
+
+- All six pinned tool tags are now published (InfoHunter v0.2.0,
+  APTHunter v0.2.0, DetectionHunter v1.1.0, WatchHunter v1.1.0,
+  CaseHunter v1.1.0, ReverseHunter v0.2.0, released 2026-12-17), so
+  `suite_versions.json` flips every entry to `tag_published: true`
+  after re-running the end-to-end demo against the pinned
+  combination. Installs now clone the pinned tag or fail; the
+  default-branch fallback no longer applies to these pins.
+
+## [0.2.0] - 2026-12-17
 
 ### Added
 
@@ -42,6 +76,21 @@ been published yet.
   helpers), with `shared_code_manifest.json` back to `canonical`
   for both files. No behaviour change beyond the sidebar entry and
   the newly available bridge helpers.
+
+### Changed
+
+- Dependencies updated through Dependabot's python-minor-and-patch
+  group (PR #8), including streamlit 1.50 -> 1.68.
+- Pinned suite combination in `suite_versions.json` updated to the
+  tools' release versions, already merged to each repository's `main`:
+  InfoHunter 0.2.0, APTHunter 0.2.0, DetectionHunter 1.1.0,
+  WatchHunter 1.1.0, CaseHunter 1.1.0 and ReverseHunter 0.2.0. Their
+  `v<version>` tags are not published yet, so `tag_published` stays
+  `false` for all six and installs keep falling back to the default
+  branch with an explicit warning (not the pinned/tested combination)
+  until the tags and GitHub Releases are created in the GitHub web UI;
+  only then flip `tag_published` to `true` and re-run the end-to-end
+  demo against the combination.
 
 ## [0.1.0] - baseline (not yet tagged)
 

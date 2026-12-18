@@ -2,22 +2,21 @@
 
 No real application, worker, user database, credential or restore target is used.
 """
-from contextlib import ExitStack, closing
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import sqlite3
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
 import zipfile
+from contextlib import ExitStack, closing
+from pathlib import Path
+from unittest.mock import patch
 
 from huntersuite import backups
 from huntersuite.config import APPS, app_root, backup_targets, data_root
-
 
 PDF_ORIGINAL = b'%PDF-1.4\n% Synthetic backup fixture only\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n'
 PDF_CHANGED = b'%PDF-1.4\n% Changed synthetic fixture\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n'

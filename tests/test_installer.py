@@ -1,11 +1,11 @@
 """Offline installer checks: no repository downloads or package installations."""
-from contextlib import ExitStack
 import ctypes
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from huntersuite import installer
@@ -120,7 +120,9 @@ class InstallerTests(unittest.TestCase):
             self.fake_run(command, **kwargs)
         self.run.side_effect = fail_pinned
         progress = Mock()
-        state = installer.prepare("InfoHunter", progress=progress)
+        unpublished = {**pinned("InfoHunter"), "tag_published": False}
+        with patch("huntersuite.installer.pinned", return_value=unpublished):
+            state = installer.prepare("InfoHunter", progress=progress)
         self.assertTrue(state["ready"])
         clones = [c for c in calls if "clone" in c]
         self.assertEqual(len(clones), 2)
@@ -327,6 +329,27 @@ class InstallerPosixProcessTests(unittest.TestCase):
             self.assertTrue(popen.call_args.kwargs["close_fds"])
             self.assertTrue(popen.call_args.kwargs["start_new_session"])
             kill.assert_not_called()  # Successful wait reaped the leader.
+
+
+class RequirementFilesTests(unittest.TestCase):
+    def test_optional_extras_installed_but_never_dev(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("requirements.txt", "requirements-osint-tools.txt",
+                         "requirements-pdf.txt", "requirements-dev.txt"):
+                (root / name).write_text("# fixture\n", encoding="utf-8")
+            names = [path.name for path in installer._requirement_files(root)]
+            self.assertEqual(names, ["requirements.txt",
+                                     "requirements-osint-tools.txt",
+                                     "requirements-pdf.txt"])
+
+    def test_core_only_when_no_optional_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "requirements.txt").write_text("# fixture\n", encoding="utf-8")
+            self.assertEqual(
+                [path.name for path in installer._requirement_files(root)],
+                ["requirements.txt"])
 
 
 if __name__ == "__main__":

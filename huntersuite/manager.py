@@ -1,10 +1,8 @@
 """Start/stop only registered child processes; never terminate by port or name."""
 from __future__ import annotations
+
 import json
-from contextlib import contextmanager
-from http.client import HTTPConnection, HTTPException
 import os
-from pathlib import Path
 import re
 import signal
 import socket
@@ -12,10 +10,15 @@ import subprocess
 import threading
 import time
 import uuid
+from contextlib import contextmanager
+from http.client import HTTPConnection, HTTPException
+from pathlib import Path
+
 from hunter_bridge import suite_data_dir
 from hunter_common import utc_now
-from .config import APPS, app_root, interpreter
+
 from . import winjob
+from .config import APPS, app_root, interpreter
 
 _LOCK = threading.RLock()
 
