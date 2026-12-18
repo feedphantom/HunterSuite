@@ -1,20 +1,23 @@
 """Consistent SQLite snapshots with bounded, verified and rollback-aware restore."""
 from __future__ import annotations
-from contextlib import closing
-from datetime import datetime
+
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 import tempfile
 import time
 import zipfile
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
+
 from hunter_common import utc_now
-from .config import app_root,backup_targets, data_root
+
 from . import manager
+from .config import app_root, backup_targets, data_root
 
 MAX_ARCHIVE_BYTES=256*1024*1024
 MAX_TOTAL_BYTES=512*1024*1024
