@@ -1,9 +1,9 @@
 """Pinned suite-version manifest: offline validation only."""
 import copy
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from huntersuite.config import APPS
 from huntersuite.versions import ManifestError, load_manifest, pinned, read_installed_version
