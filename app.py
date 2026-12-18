@@ -1,16 +1,26 @@
 """Local suite launcher, search, collection controls, delivery and backup UI."""
 from __future__ import annotations
-from datetime import datetime
-from zoneinfo import ZoneInfo
-import json
+
 import ipaddress
 import sqlite3
+from datetime import datetime
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
 import streamlit as st
-from hunter_common import make_bundle,safe_web_url,setup_page,t, render_brand_footer
-from hunter_bridge import deliveries,index_stats,mark_delivery,remove_search_items,render_case_handoff,search_index,suite_data_dir
-from huntersuite.config import APPS,app_root,backup_targets
-from huntersuite import backups,catalog,installer,manager
+
+from hunter_bridge import (
+    deliveries,
+    index_stats,
+    mark_delivery,
+    remove_search_items,
+    render_case_handoff,
+    search_index,
+    suite_data_dir,
+)
+from hunter_common import make_bundle, render_brand_footer, setup_page, t
+from huntersuite import backups, catalog, installer, manager
+from huntersuite.config import APPS, app_root, backup_targets
 
 
 def problem(error): st.error(str(error)[:1000])
