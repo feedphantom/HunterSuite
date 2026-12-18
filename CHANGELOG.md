@@ -7,6 +7,8 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux.
+
 ### Changed
 
 - All six pinned tool tags are now published (InfoHunter v0.2.0,
