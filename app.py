@@ -11,9 +11,11 @@ from hunter_common import make_bundle,safe_web_url,setup_page,t
 from hunter_bridge import deliveries,index_stats,mark_delivery,remove_search_items,render_case_handoff,search_index,suite_data_dir
 from huntersuite.config import APPS,app_root,backup_targets
 from huntersuite import backups,catalog,installer,manager
+from ui_states import (PRIMARY_SHORTCUT, empty_state, error_state, loading,
+                       render_ui_preferences)
 
 
-def problem(error): st.error(str(error)[:1000])
+def problem(error): error_state(error)
 
 
 def display_time(value):
@@ -39,7 +41,7 @@ def _start_application(name):
     if manager.port_busy(APPS[name]):
         raise ValueError(t("Puerto ocupado; se conserva el proceso existente de ", "Port occupied; preserving the existing process for ") + name)
     _prepare_application(name)
-    with st.spinner(t("Abriendo ", "Starting ") + name):
+    with loading(name):
         manager.start(name)
     return True
 
@@ -129,7 +131,7 @@ def searching():
     with st.form("global_search"):
         query=st.text_input(t("Dominio, IP, actor, CVE o texto","Domain, IP, actor, CVE or text"),max_chars=500,key="suite_search_query")
         apps=st.multiselect(t("Aplicaciones","Applications"),list(APPS),default=list(APPS),key="suite_search_apps")
-        submitted=st.form_submit_button(t("Buscar","Search"),type="primary")
+        submitted=st.form_submit_button(t("Buscar","Search"),type="primary",shortcut=PRIMARY_SHORTCUT)
     if submitted:
         st.session_state["search_results"]=search_index(query,apps) if apps else []
         st.session_state["suite_search_context"]={"query":query.strip(),"apps":list(apps)}
@@ -140,7 +142,7 @@ def searching():
         if not context["apps"]:
             st.warning(t("Selecciona al menos una aplicación para buscar en el índice local.","Select at least one application to search the local index."))
         elif not rows:
-            st.info(t("No hay coincidencias guardadas en las aplicaciones seleccionadas. Este resultado no determina si una IP es maliciosa o segura.","No saved matches in the selected applications. This result does not determine whether an IP is malicious or safe."))
+            empty_state(t("No hay coincidencias guardadas en las aplicaciones seleccionadas. Este resultado no determina si una IP es maliciosa o segura.","No saved matches in the selected applications. This result does not determine whether an IP is malicious or safe."),filtered=True)
         try:
             address=ipaddress.ip_address(context["query"])
         except ValueError:
@@ -264,6 +266,7 @@ def sources():
 
 def main():
     setup_page("HunterSuite",t("Control, búsqueda y continuidad de tus investigaciones","Control, search and continuity for your investigations"),"🧭")
+    render_ui_preferences()
     views={"control":t("Aplicaciones","Applications"),"search":t("Buscador global","Global search"),"watch":t("Vigilancia","Monitoring"),
            "exchange":t("Envíos","Deliveries"),"backups":t("Copias","Backups"),"sources":t("Fuentes","Sources")}
     view=st.sidebar.radio(t("Sección","Section"),list(views),format_func=views.get,key="hub_view")

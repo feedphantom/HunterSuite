@@ -66,7 +66,7 @@ class IPSearchTests(unittest.TestCase):
         self.submit(' ' + expanded + ' ')
         self.assertEqual(self.app.session_state['search_results'], [])
         self.assertEqual(self.app.session_state['suite_search_context'], {'query': expanded, 'apps': list(APPS)})
-        self.assertTrue(any('No hay coincidencias' in item.value for item in self.app.info))
+        self.assertTrue(any('No hay coincidencias' in item.value for item in self.app.markdown))
         links = self.reputation_links()
         self.assertEqual(len(links), 1)
         self.assertEqual(links[0].proto.label, 'Consultar reputación de esta IP en InfoHunter ↗')
@@ -111,7 +111,7 @@ class IPSearchTests(unittest.TestCase):
     def test_english_search_passes_the_selected_language_to_infohunter(self):
         self.open_search('en')
         self.submit('1.1.1.1')
-        self.assertTrue(any('No saved matches' in item.value for item in self.app.info))
+        self.assertTrue(any('No saved matches' in item.value for item in self.app.markdown))
         link = self.reputation_links()[0]
         self.assertEqual(link.proto.label, 'Check this IP in InfoHunter ↗')
         self.assertEqual(parse_qs(urlsplit(link.proto.url).query)['lang'], ['en'])
