@@ -39,6 +39,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 from hunter_bridge import search_index, suite_data_dir
@@ -180,10 +181,16 @@ def _runner_reverse(argv: list[str]) -> int:
     return 0
 
 
-def _readonly_db(path: Path) -> sqlite3.Connection:
+@contextmanager
+def _readonly_db(path: Path):
+    # sqlite3's own context manager commits/rolls back but does not
+    # close; an open handle locks the file on Windows.
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
     db.row_factory = sqlite3.Row
-    return db
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def suite_status() -> dict:
