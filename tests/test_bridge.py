@@ -1,5 +1,4 @@
 """Durable bridge contract tests using isolated SQLite data only."""
-import json
 import os
 import tempfile
 import unittest

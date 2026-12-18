@@ -7,6 +7,16 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Added
+
+- Suite health view (**Salud / Health**, ES/EN): local read-only snapshot
+  with installed vs pinned versions, installation/running state, data
+  sizes and modification times, index/delivery counts, WatchHunter
+  collector last activity and drift warnings. The only network action is
+  the explicit newer-release check against the GitHub releases API, which
+  reports and never installs; failures are shown, not hidden.
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux.
+
 ### Changed
 
 - All six pinned tool tags are now published (InfoHunter v0.2.0,

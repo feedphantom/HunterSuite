@@ -1,6 +1,5 @@
 """Hub UI flows with isolated files and mocked process/network boundaries."""
 import io
-import json
 import os
 import sqlite3
 import tempfile
@@ -11,10 +10,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
-from hunter_common import make_bundle
+
 import hunter_bridge as bridge
-from huntersuite.config import APPS, backup_targets
+from hunter_common import make_bundle
 from huntersuite import backups
+from huntersuite.config import APPS, backup_targets
 
 
 class HubInterfaceTests(unittest.TestCase):

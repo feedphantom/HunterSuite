@@ -1,13 +1,14 @@
 """Global IP search offers a local handoff without querying external providers."""
-from contextlib import ExitStack
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 from streamlit.testing.v1 import AppTest
+
 from huntersuite.config import APPS
 
 

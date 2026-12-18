@@ -9,27 +9,39 @@ marked published, a failed pinned clone is an error, not a silent fallback.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+import json
 import os
-from pathlib import Path
 import shutil
 import signal
 import stat
 import subprocess
 import sys
-import json
 import tempfile
+from contextlib import contextmanager
+from pathlib import Path
 
 from hunter_bridge import suite_data_dir
+
+from . import winjob
 from .config import APPS, app_root, apps_root, interpreter
 from .versions import ManifestError, pinned, read_installed_version
-from . import winjob
-
 
 APP_REPOSITORIES = {name: f"https://github.com/feedphantom/{name}.git" for name in APPS}
 PENDING = ".hunter-install-pending"
 INSTALL_RECORD = ".hunter-install.json"
 CLONE_TIMEOUT, VENV_TIMEOUT, PIP_TIMEOUT = 180, 120, 1200
+# A suite install keeps the full feature set: when a tool splits optional
+# extras into these files (InfoHunter [osint-tools]/[pdf]), install them
+# too. Standalone core installs stay slim; requirements-dev.txt is never
+# installed by the suite.
+OPTIONAL_REQUIREMENTS = ("requirements-osint-tools.txt", "requirements-pdf.txt")
+
+
+def _requirement_files(target: Path) -> list[Path]:
+    files = [target / "requirements.txt"]
+    files.extend(target / name for name in OPTIONAL_REQUIREMENTS
+                 if (target / name).is_file())
+    return files
 
 
 class InstallError(ValueError):
@@ -332,7 +344,10 @@ def prepare(name: str, *, progress=None) -> dict:
         if not python.is_file():
             raise InstallError(f"No se creó el Python de {name} / The Python environment was not created. Registro / Log: {log_path}")
         announce(f"Instalando dependencias de {name}; puede tardar varios minutos…", f"Installing {name} dependencies; this may take several minutes…")
-        _run([str(python), "-m", "pip", "install", "-r", str(target / "requirements.txt")],
+        pip_command = [str(python), "-m", "pip", "install"]
+        for requirement_file in _requirement_files(target):
+            pip_command += ["-r", str(requirement_file)]
+        _run(pip_command,
              cwd=target, env=_environment(python), timeout=PIP_TIMEOUT, log_path=log_path,
              label=f"Instalar dependencias / Install dependencies {name}", lock_fd=lock_fd)
         pending.unlink()

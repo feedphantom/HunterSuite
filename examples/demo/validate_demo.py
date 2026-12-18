@@ -136,5 +136,5 @@ if __name__ == "__main__":
             print("OK", line)
     except (ValueError, FileNotFoundError, json.JSONDecodeError, ET.ParseError) as error:
         print("FAIL", error)
-        raise SystemExit(1)
+        raise SystemExit(1) from error
     print("Demo artifacts valid / Artefactos de la demo válidos.")
