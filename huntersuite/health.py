@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from hunter_bridge import suite_data_dir
@@ -36,11 +36,11 @@ def _file_info(path: Path) -> dict:
     except OSError:
         return {"path": str(path), "exists": False, "size_bytes": None,
                 "modified_at": None, "age_days": None}
-    modified = datetime.fromtimestamp(stat.st_mtime, timezone.utc)
+    modified = datetime.fromtimestamp(stat.st_mtime, UTC)
     return {"path": str(path), "exists": True, "size_bytes": stat.st_size,
             "modified_at": modified.isoformat(timespec="seconds")
             .replace("+00:00", "Z"),
-            "age_days": max(0, (datetime.now(timezone.utc) - modified).days)}
+            "age_days": max(0, (datetime.now(UTC) - modified).days)}
 
 
 def _readonly_query(path: Path, query: str):
@@ -215,7 +215,7 @@ def suite_health(status_fn=None, installation_fn=None) -> dict:
         "exchange": exchange,
         "collector": _collector_info(),
         "warnings": warnings,
-        "checked_at": datetime.now(timezone.utc)
+        "checked_at": datetime.now(UTC)
         .isoformat(timespec="seconds").replace("+00:00", "Z"),
         "note": ("Local read-only snapshot; a warning is a prompt to look, "
                  "not proof of breakage. No network request was made."),

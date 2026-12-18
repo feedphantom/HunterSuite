@@ -166,7 +166,7 @@ def searching():
             url=f"http://127.0.0.1:{APPS['InfoHunter']}/?"+urlencode({"section":"ip-reputation","ip":str(address),"lang":st.session_state.get("ui_language","es")})
             st.link_button(t("Consultar reputación de esta IP en InfoHunter ↗","Check this IP in InfoHunter ↗"),url)
             st.caption(t("IP de la última búsqueda: {ip}. El enlace abre InfoHunter con esa IP rellenada. Elige AbuseIPDB o RIPEstat y pulsa Consultar allí. Si la app está detenida, iníciala desde Aplicaciones.","Last searched IP: {ip}. The link opens InfoHunter with that IP prefilled. Choose AbuseIPDB or RIPEstat and click Query there. If the app is stopped, start it from Applications.").format(ip=str(address)))
-    for number,row in enumerate(rows):
+    for _number,row in enumerate(rows):
         with st.expander(f"{row['producer']} · {row['title']}"):
             st.text(row["summary"])
             st.caption(row["source"]+" · "+row["observed_at"])
