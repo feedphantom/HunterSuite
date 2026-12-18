@@ -8,7 +8,6 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 import streamlit as st
-
 from hunter_bridge import (
     deliveries,
     index_stats,
@@ -18,7 +17,7 @@ from hunter_bridge import (
     search_index,
     suite_data_dir,
 )
-from hunter_common import make_bundle, setup_page, t
+from hunter_common import make_bundle, render_brand_footer, setup_page, t
 from huntersuite import backups, catalog, installer, manager
 from huntersuite.config import APPS, app_root, backup_targets
 
@@ -279,6 +278,9 @@ def main():
     view=st.sidebar.radio(t("Sección","Section"),list(views),format_func=views.get,key="hub_view")
     try: {"control":control,"search":searching,"watch":watching,"exchange":exchanging,"backups":copying,"sources":sources}[view]()
     except (ValueError,OSError,sqlite3.Error) as error: problem(error)
+
+
+    render_brand_footer("HunterSuite")
 
 
 if __name__=="__main__": main()
