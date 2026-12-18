@@ -1,0 +1,474 @@
+"""Unified ``hunter`` command line for the Hunter suite.
+
+One entry point for scripting the suite without opening the panel:
+
+    hunter estado [--json]
+    hunter buscar <texto> [--json]
+    hunter analizar info|apt|watch [args de su CLI...]
+    hunter analizar detection <log> [--indicators FILE] [--salida bundle.json]
+    hunter analizar reverse <fichero> [--salida bundle.json]
+    hunter exportar bundle <bundle.json> [--formato html|md|csv|json] [--tlp AMBER]
+    hunter exportar caso <id>|--listar [--formato ...]
+    hunter exportar indice [--formato json|csv]
+
+Design rules, same as the rest of the suite: local-first (the only
+network use is whatever an explicitly delegated tool CLI does, e.g.
+InfoHunter OSINT or the WatchHunter collector; ``estado`` only probes
+localhost ports), no downloads or installs, no attribution, and a
+missing tool checkout is an error, never a silent fallback. Tools
+with an existing CLI (InfoHunter, APTHunter, WatchHunter) are reused
+as-is via subprocess in their own checkout/interpreter;
+DetectionHunter and ReverseHunter run through a hidden runner
+subcommand in their own interpreter so their packages never shadow
+HunterSuite's in this process. ReverseHunter triage is static: the
+sample is read as bytes and never executed.
+
+This module works with the vendored ``hunter_common``/``hunter_bridge``
+copies today; when HunterSuite pins the published ``hunter-shared``
+package, the imports move to ``hunter_shared.*`` and
+``huntersuite/reports.py`` (a transitional copy of
+``hunter_shared.reports``) is deleted.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+from hunter_bridge import search_index, suite_data_dir
+from hunter_common import load_bundle, make_bundle
+
+from . import reports
+from .config import APPS, app_root, apps_root, data_root, interpreter
+from .versions import ManifestError, load_manifest, read_installed_version
+
+SUITE_ROOT = Path(__file__).resolve().parents[1]
+
+ALIASES = {
+    "info": "InfoHunter", "infohunter": "InfoHunter",
+    "apt": "APTHunter", "apthunter": "APTHunter",
+    "watch": "WatchHunter", "watchhunter": "WatchHunter",
+    "detection": "DetectionHunter", "detectionhunter": "DetectionHunter",
+    "reverse": "ReverseHunter", "reversehunter": "ReverseHunter",
+    "case": "CaseHunter", "casehunter": "CaseHunter",
+}
+
+# Existing per-tool CLIs reused verbatim (script relative to checkout).
+DELEGATED_CLIS = {
+    "InfoHunter": "main.py",
+    "APTHunter": "apt_hunter.py",
+    "WatchHunter": "collector.py",
+}
+
+
+class CliError(Exception):
+    """User-facing error; exit code 2."""
+
+
+def _tool_python(name: str) -> str:
+    try:
+        return str(interpreter(name))
+    except ValueError:
+        return sys.executable
+
+
+def _require_checkout(name: str) -> Path:
+    root = app_root(name)
+    if not (root / "app.py").is_file():
+        raise CliError(
+            f"{name} no está descargado en {root}. Descárgalo desde el "
+            f"panel de HunterSuite; la CLI no descarga ni instala nada.")
+    return root
+
+
+def build_analyze_command(tool: str, args: list[str]) -> tuple[list[str], Path]:
+    """Command + cwd for `analizar`, without running anything."""
+    name = ALIASES.get(tool.casefold())
+    if name is None:
+        raise CliError(f"Herramienta desconocida: {tool!r}. "
+                       f"Opciones: {', '.join(sorted(set(ALIASES)))}")
+    if name == "CaseHunter":
+        raise CliError("CaseHunter no analiza: usa `hunter exportar caso "
+                       "<id>` o el panel para gestionar expedientes.")
+    root = _require_checkout(name)
+    python = _tool_python(name)
+    if name in DELEGATED_CLIS:
+        return [python, str(root / DELEGATED_CLIS[name]), *args], root
+    runner = "_detection" if name == "DetectionHunter" else "_reverse"
+    if not args or args[0].startswith("-"):
+        raise CliError(f"Uso: hunter analizar {tool} <fichero> "
+                       "[--indicators FILE] [--salida bundle.json]")
+    resolved = [str(Path(args[0]).expanduser().resolve()), *args[1:]]
+    return ([python, "-m", "huntersuite.cli", runner, *resolved], root)
+
+
+def _run_analyze(tool: str, args: list[str], dry_run: bool) -> int:
+    command, cwd = build_analyze_command(tool, args)
+    if dry_run:
+        print(json.dumps({"command": command, "cwd": str(cwd)},
+                         ensure_ascii=False, indent=2))
+        return 0
+    env = dict(os.environ)
+    # The hidden runners import huntersuite.cli from this checkout while
+    # running with the tool's interpreter and cwd.
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(SUITE_ROOT), env["PYTHONPATH"]] if env.get("PYTHONPATH")
+        else [str(SUITE_ROOT)])
+    return subprocess.run(command, cwd=cwd, env=env).returncode
+
+
+def _runner_detection(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="hunter analizar detection")
+    parser.add_argument("file")
+    parser.add_argument("--indicators", help="Fichero de indicadores (uno por línea)")
+    parser.add_argument("--salida", help="Escribir el bundle JSON en esta ruta")
+    args = parser.parse_args(argv)
+    from detectionhunter.engine import analyze, results_bundle
+    from detectionhunter.indicators import parse_indicators
+    from detectionhunter.ingest import parse_events_with_warnings
+
+    path = Path(args.file)
+    result = parse_events_with_warnings(path.read_bytes(), path.name)
+    indicators, rejected = ([], [])
+    if args.indicators:
+        indicators, rejected = parse_indicators(
+            Path(args.indicators).read_text(encoding="utf-8", errors="replace"))
+    status: dict = {}
+    findings = analyze(result.events, indicators, status=status)
+    bundle = results_bundle(findings, indicators)
+    summary = {"tool": "DetectionHunter", "file": path.name,
+               "events": len(result.events), "findings": len(findings),
+               "warnings": list(result.warnings)[:20],
+               "rejected_indicators": rejected[:20],
+               "limited": bool(status.get("limited"))}
+    if args.salida:
+        Path(args.salida).write_text(
+            json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+        summary["bundle"] = args.salida
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _runner_reverse(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="hunter analizar reverse")
+    parser.add_argument("file")
+    parser.add_argument("--salida", help="Escribir el bundle JSON en esta ruta")
+    args = parser.parse_args(argv)
+    from reversehunter.bundle import static_bundle
+    from reversehunter.static import analyze_bytes
+
+    path = Path(args.file)
+    report = analyze_bytes(path.read_bytes(), path.name)  # never executed
+    bundle = static_bundle(report)
+    summary = {"tool": "ReverseHunter", "file": path.name,
+               "format": report.get("format"), "size": report.get("size"),
+               "sha256": report.get("hashes", {}).get("sha256"),
+               "entropy": report.get("entropy"),
+               "findings": len(bundle["findings"]),
+               "executed": False}
+    if args.salida:
+        Path(args.salida).write_text(
+            json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+        summary["bundle"] = args.salida
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _readonly_db(path: Path) -> sqlite3.Connection:
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def suite_status() -> dict:
+    """Pinned vs installed versions, checkouts, ports and index (local)."""
+    try:
+        manifest = load_manifest()
+        pins = manifest["applications"]
+        suite_version = manifest["suite_version"]
+    except ManifestError as error:
+        pins, suite_version = {}, f"error: {error}"
+    from .manager import port_busy
+
+    tools = []
+    for name, port in sorted(APPS.items()):
+        root = app_root(name)
+        present = (root / "app.py").is_file()
+        installed = read_installed_version(root) if present else None
+        pin = pins.get(name, {})
+        tools.append({
+            "name": name, "port": port, "present": present,
+            "path": str(root), "installed_version": installed,
+            "pinned_version": pin.get("version"),
+            "matches_pin": bool(installed and installed == pin.get("version")),
+            "interpreter": _tool_python(name) if present else None,
+            "port_busy": port_busy(port),
+        })
+    data_dir = suite_data_dir()
+    index = {"data_dir": str(data_dir), "exists": False, "records": {},
+             "pending_deliveries": 0}
+    exchange = data_dir / "exchange.sqlite3"
+    if exchange.is_file():
+        try:
+            with _readonly_db(exchange) as db:
+                index["records"] = {
+                    row["producer"]: row["n"] for row in db.execute(
+                        "SELECT producer, count(*) AS n FROM search_items "
+                        "GROUP BY producer ORDER BY producer")}
+                index["pending_deliveries"] = db.execute(
+                    "SELECT count(*) FROM deliveries WHERE status='pending'"
+                ).fetchone()[0]
+            index["exists"] = True
+        except sqlite3.Error as error:
+            index["error"] = str(error)[:200]
+    return {"suite_version": suite_version, "apps_root": str(apps_root()),
+            "tools": tools, "index": index}
+
+
+def _cmd_estado(args) -> int:
+    status = suite_status()
+    if args.json:
+        print(json.dumps(status, ensure_ascii=False, indent=2))
+        return 0
+    print(f"HunterSuite {status['suite_version']} · apps en {status['apps_root']}")
+    for tool in status["tools"]:
+        if not tool["present"]:
+            state = "no descargada"
+        elif tool["matches_pin"]:
+            state = f"v{tool['installed_version']} (pin OK)"
+        else:
+            state = (f"v{tool['installed_version'] or '?'} "
+                     f"(pin v{tool['pinned_version'] or '?'})")
+        running = " · puerto ocupado" if tool["port_busy"] else ""
+        print(f"  {tool['name']:<16} :{tool['port']}  {state}{running}")
+    index = status["index"]
+    if index["exists"]:
+        records = ", ".join(f"{k}={v}" for k, v in index["records"].items())
+        print(f"Índice compartido: {records or 'vacío'} · "
+              f"entregas pendientes: {index['pending_deliveries']}")
+    else:
+        print(f"Índice compartido: aún no existe ({index['data_dir']})")
+    return 0
+
+
+def _cmd_buscar(args) -> int:
+    if not (suite_data_dir() / "exchange.sqlite3").is_file():
+        print("El índice compartido aún no existe; abre las herramientas "
+              "o refresca el índice desde el panel.")
+        return 0
+    producers = [ALIASES[args.producer.casefold()]] if args.producer else None
+    hits = search_index(args.query, producers=producers, limit=args.limit)
+    if args.json:
+        print(json.dumps(hits, ensure_ascii=False, indent=2, default=str))
+        return 0
+    for hit in hits:
+        print(f"[{hit['producer']}] {hit['title']} "
+              f"({hit.get('severity', 'info')})"
+              + (f" · caso: {hit['case_label']}" if hit.get("case_label") else ""))
+    print(f"{len(hits)} resultado(s). Una coincidencia previa no establece "
+          "identidad ni atribución.")
+    return 0
+
+
+def _emit(data: bytes, output: str | None, force: bool) -> int:
+    if not output:
+        buffer = getattr(sys.stdout, "buffer", None)
+        if buffer is not None:
+            buffer.write(data)
+            if not data.endswith(b"\n"):
+                buffer.write(b"\n")
+        else:  # redirected stdout (tests, embedding)
+            sys.stdout.write(data.decode("utf-8", errors="replace"))
+            if not data.endswith(b"\n"):
+                sys.stdout.write("\n")
+        return 0
+    path = Path(output).expanduser()
+    if path.exists() and not force:
+        raise CliError(f"{path} ya existe; usa --force para sobrescribir.")
+    path.write_bytes(data)
+    print(f"Escrito {path} ({len(data)} bytes).", file=sys.stderr)
+    return 0
+
+
+def render_bundle(bundle: dict, formato: str, tlp: str, title: str,
+                  language: str) -> bytes:
+    if formato == "html":
+        return reports.bundle_html(bundle, title=title, tlp=tlp,
+                                   language=language).encode("utf-8")
+    if formato == "md":
+        return reports.bundle_markdown(bundle, title=title, tlp=tlp,
+                                       language=language).encode("utf-8")
+    if formato == "csv":
+        return reports.findings_csv(bundle, tlp=tlp)
+    return json.dumps(load_bundle(json.dumps(bundle, ensure_ascii=False)),
+                      ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def _case_bundle(case_id: str) -> tuple[dict, str]:
+    db_path = data_root("CaseHunter") / "casehunter.db"
+    if not db_path.is_file():
+        raise CliError(f"No hay base de datos de CaseHunter en {db_path}.")
+    with _readonly_db(db_path) as db:
+        case = db.execute("SELECT * FROM cases WHERE id=?",
+                          (case_id,)).fetchone()
+        if case is None:
+            raise CliError(f"Caso no encontrado: {case_id}. "
+                           "Lista los casos con `hunter exportar caso --listar`.")
+        findings = []
+        for row in db.execute("SELECT * FROM findings WHERE case_id=?",
+                              (case_id,)):
+            finding = dict(row)
+            for key in ("entity_values", "evidence"):
+                try:
+                    finding[key] = json.loads(finding.get(key) or
+                                              ("[]" if key == "entity_values" else "{}"))
+                except (TypeError, ValueError):
+                    finding[key] = [] if key == "entity_values" else {}
+            findings.append(finding)
+        entities = [dict(row) for row in db.execute(
+            "SELECT type, value, label FROM entities WHERE case_id=?",
+            (case_id,))]
+    bundle = make_bundle("CaseHunter", findings, entities)
+    bundle["case"] = {"id": case["id"], "title": case["title"]}
+    return bundle, case["title"]
+
+
+def _cmd_exportar(args) -> int:
+    if args.kind == "bundle":
+        bundle = load_bundle(Path(args.file).expanduser().read_bytes())
+        title = args.titulo
+    elif args.kind == "caso":
+        if args.listar:
+            db_path = data_root("CaseHunter") / "casehunter.db"
+            if not db_path.is_file():
+                raise CliError(f"No hay base de datos de CaseHunter en {db_path}.")
+            with _readonly_db(db_path) as db:
+                for row in db.execute(
+                        "SELECT id, title, status FROM cases ORDER BY title"):
+                    print(f"{row['id']}  [{row['status']}]  {row['title']}")
+            return 0
+        if not args.file:
+            raise CliError("Uso: hunter exportar caso <id> (o --listar).")
+        bundle, title = _case_bundle(args.file)
+        title = args.titulo or title
+    else:  # indice
+        exchange = suite_data_dir() / "exchange.sqlite3"
+        if not exchange.is_file():
+            raise CliError("El índice compartido aún no existe.")
+        with _readonly_db(exchange) as db:
+            rows = [dict(row) for row in db.execute(
+                "SELECT producer, id, case_label, title, severity, kind, "
+                "source, observed_at, updated_at FROM search_items "
+                "ORDER BY producer, title")]
+        if args.formato == "csv":
+            buffer = io.StringIO(newline="")
+            writer = csv.DictWriter(
+                buffer, fieldnames=list(rows[0]) if rows else
+                ["producer", "id", "title"])
+            writer.writeheader()
+            writer.writerows(rows)
+            return _emit(buffer.getvalue().encode("utf-8-sig"),
+                         args.output, args.force)
+        return _emit(json.dumps(rows, ensure_ascii=False, indent=2).encode(),
+                     args.output, args.force)
+    return _emit(render_bundle(bundle, args.formato, args.tlp, title,
+                               args.idioma), args.output, args.force)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="hunter",
+        description="CLI unificada de la suite Hunter (local-first).")
+    sub = parser.add_subparsers(dest="command")
+
+    estado = sub.add_parser("estado", aliases=["status"],
+                            help="Versiones fijadas/instaladas, puertos e índice")
+    estado.add_argument("--json", action="store_true")
+
+    buscar = sub.add_parser("buscar", aliases=["search"],
+                            help="Buscar en el índice compartido local")
+    buscar.add_argument("query")
+    buscar.add_argument("--producer", choices=sorted(ALIASES))
+    buscar.add_argument("--limit", type=int, default=50)
+    buscar.add_argument("--json", action="store_true")
+
+    analizar = sub.add_parser(
+        "analizar", aliases=["analyze"],
+        help="Analizar con una herramienta (reutiliza su CLI si la tiene)")
+    analizar.add_argument("tool", choices=sorted(ALIASES))
+    analizar.add_argument("--dry-run", action="store_true",
+                          help="Mostrar el comando sin ejecutarlo")
+    analizar.add_argument("args", nargs=argparse.REMAINDER,
+                          help="Argumentos de la herramienta (tras -- si empiezan por -)")
+
+    exportar = sub.add_parser("exportar", aliases=["export"],
+                              help="Exportar bundle, caso o índice")
+    exportar.add_argument("kind", choices=["bundle", "caso", "case", "indice", "index"])
+    exportar.add_argument("file", nargs="?",
+                          help="Bundle JSON o id de caso")
+    exportar.add_argument("--listar", action="store_true",
+                          help="Con `caso`: listar expedientes")
+    exportar.add_argument("--formato", choices=["html", "md", "csv", "json"],
+                          default="html")
+    exportar.add_argument("--tlp", default="AMBER",
+                          help="CLEAR|GREEN|AMBER|AMBER+STRICT|RED (def. AMBER)")
+    exportar.add_argument("--titulo", default="")
+    exportar.add_argument("--idioma", choices=["es", "en"], default="es")
+    exportar.add_argument("-o", "--output")
+    exportar.add_argument("--force", action="store_true")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ("_detection", "_reverse"):
+        runner = _runner_detection if argv[0] == "_detection" else _runner_reverse
+        try:
+            return runner(argv[1:])
+        except (OSError, ValueError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not args.command:
+        parser.print_help()
+        return 2
+    try:
+        if args.command in ("estado", "status"):
+            return _cmd_estado(args)
+        if args.command in ("buscar", "search"):
+            return _cmd_buscar(args)
+        if args.command in ("analizar", "analyze"):
+            # argparse.REMAINDER swallows options after the tool name, so
+            # accept --dry-run there too (but not after a literal --,
+            # where it belongs to the delegated tool).
+            tool_args = list(args.args)
+            dry_run = args.dry_run
+            head = tool_args.index("--") if "--" in tool_args else len(tool_args)
+            if "--dry-run" in tool_args[:head]:
+                dry_run = True
+                tool_args = [a for a in tool_args[:head] if a != "--dry-run"] \
+                    + tool_args[head:]
+            if tool_args[:1] == ["--"]:
+                tool_args = tool_args[1:]
+            return _run_analyze(args.tool, tool_args, dry_run)
+        if args.command in ("exportar", "export"):
+            args.kind = {"case": "caso", "index": "indice"}.get(args.kind, args.kind)
+            return _cmd_exportar(args)
+    except CliError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, sqlite3.Error) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

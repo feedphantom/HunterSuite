@@ -7,6 +7,17 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Added
+
+- Unified `hunter` CLI (`python hunter.py ...`, docs in
+  `docs/cli.md`): `estado` (pinned vs installed versions, ports,
+  shared-index summary, `--json`), `buscar` over the local index,
+  `analizar` reusing the InfoHunter/APTHunter/WatchHunter CLIs and
+  adding DetectionHunter/ReverseHunter runners (static triage, the
+  sample is never executed), and `exportar` for bundles, cases and
+  the index as printable HTML/Markdown/CSV/JSON with TLP marking.
+  Local-first: no downloads, missing checkouts are a clear error.
+
 ### Changed
 
 - All six pinned tool tags are now published (InfoHunter v0.2.0,

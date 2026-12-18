@@ -19,6 +19,13 @@ HunterSuite is one of seven local-first CTI tools that exchange findings as `hun
 
 See the [`examples/demo/`](examples/demo/README.md) for a synthetic case that walks through all seven tools.
 
+## Command line
+
+`python hunter.py estado|buscar|analizar|exportar ...` scripts the
+suite without the panel (status as JSON, per-tool analysis reusing
+each tool's CLI, TLP-marked HTML/Markdown/CSV exports). See
+[`docs/cli.md`](docs/cli.md).
+
 ## Startup
 
 From this folder in PowerShell:
