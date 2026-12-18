@@ -7,7 +7,7 @@ import ipaddress
 import sqlite3
 from urllib.parse import urlencode
 import streamlit as st
-from hunter_common import make_bundle,safe_web_url,setup_page,t
+from hunter_common import make_bundle,safe_web_url,setup_page,t, render_brand_footer
 from hunter_bridge import deliveries,index_stats,mark_delivery,remove_search_items,render_case_handoff,search_index,suite_data_dir
 from huntersuite.config import APPS,app_root,backup_targets
 from huntersuite import backups,catalog,installer,manager
@@ -269,6 +269,9 @@ def main():
     view=st.sidebar.radio(t("Sección","Section"),list(views),format_func=views.get,key="hub_view")
     try: {"control":control,"search":searching,"watch":watching,"exchange":exchanging,"backups":copying,"sources":sources}[view]()
     except (ValueError,OSError,sqlite3.Error) as error: problem(error)
+
+
+    render_brand_footer("HunterSuite")
 
 
 if __name__=="__main__": main()
