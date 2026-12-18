@@ -37,10 +37,12 @@ python -m streamlit run app.py --server.address 127.0.0.1
 - Validate demo changes with `python examples/demo/validate_demo.py`; demo data stays synthetic and offline.
 - The suite page in `docs/` is static and dependency-free; keep it that way so GitHub Pages needs no build step.
 
-`hunter_common.py` (and `hunter_bridge.py` where present) is a vendored
-copy of the suite's shared contract: changes to it must be replicated
-identically in the other repositories and the shared-code manifest updated
-in the same round, or the divergence check will fail.
+`hunter_common.py` and `hunter_bridge.py` are thin local compatibility
+shims over the shared `hunter-shared` package (v0.1.1, pinned by full
+commit SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in `requirements.txt`,
+`requirements-lock.txt` and `pyproject.toml`, guarded by
+`tests/test_hunter_shared_pin.py`). Do not add shared logic to the
+shims: change `hunter-shared` instead and bump the pin here.
 
 ## Pull requests
 

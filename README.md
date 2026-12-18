@@ -147,7 +147,7 @@ Backups exclude `.env` and API key configuration files, process configuration, c
 
 Tests use temporary directories and mocks for external sources. They cover the queue, isolation and retries, indexes, Spanish/English UI, WAL snapshots, PDFs, restoration, rollback, and process control. A Windows test opens a demo instance on a free port and stops it through its Job Object, verifying that an unrelated PID remains untouched.
 
-The six applications remain independent of the panel and include vendored copies of `hunter_common.py` and `hunter_bridge.py`. They do not import code from sibling repositories. The panel reads local snapshots to rebuild the index; result exchange uses `hunter.bundle/v1`.
+The six applications remain independent of the panel and do not import code from sibling repositories. The shared contract comes from the `hunter-shared` package (v0.1.1, pinned by full commit SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in `requirements.txt`, `requirements-lock.txt` and `pyproject.toml`); the local `hunter_common.py` and `hunter_bridge.py` are thin compatibility shims re-exporting from `hunter_shared.*`, not vendored copies. The panel reads local snapshots to rebuild the index; result exchange uses `hunter.bundle/v1`.
 
 
 ## End-to-end demo

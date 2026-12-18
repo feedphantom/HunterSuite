@@ -1,8 +1,17 @@
 # Shared package proposal: `hunter_common.py` + `hunter_bridge.py`
 
-Status: proposal, not adopted. Written 2026-12-17 alongside the round of
-pull requests that unified the vendored copies (see "Phase 0").
-Nothing here changes how the tools are installed today.
+Status: adopted (Option A) — historical record. Written 2026-12-17
+alongside the round of pull requests that unified the vendored copies
+(see "Phase 0"). The `feedphantom/hunter-shared` package now exists and
+HunterSuite pins it at v0.1.1 by full commit SHA
+`62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in `requirements.txt`,
+`requirements-lock.txt` and `pyproject.toml` (guarded by
+`tests/test_hunter_shared_pin.py`); `hunter_common.py` and
+`hunter_bridge.py` are thin compatibility shims over `hunter_shared.*`
+and `shared_code_manifest.json` is retired. The rest of this document
+is kept as the original proposal and migration plan, so its
+present-tense descriptions of vendored copies and the manifest refer
+to the state before the migration, not to today.
 
 ## Where we are
 
