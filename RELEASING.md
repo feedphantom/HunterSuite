@@ -20,9 +20,10 @@ the pull request that introduced it.
 1. Preflight on `main`: CI green; `CHANGELOG.md` `Unreleased` lists
    every user-visible change since the baseline/last tag (honest
    limits included, synthetic/demo data labelled as such);
-   `shared_code_manifest.json` shows `canonical` for both shared
-   files, or any `known-divergence` is explicitly accepted in the
-   release notes.
+   the `hunter-shared` pin is the intended one (currently v0.1.1,
+   pinned by full commit SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in
+   `requirements.txt`, `requirements-lock.txt` and `pyproject.toml`;
+   `tests/test_hunter_shared_pin.py` guards it).
 2. Choose the version: patch for fixes only, minor for added
    features (the usual case while `Unreleased` has an `Added`
    section), major for a breaking bundle/index/schema change. While
@@ -31,7 +32,7 @@ the pull request that introduced it.
    `__version__` if present) to the chosen version, moves the
    `Unreleased` entries under `## [X.Y.Z] - YYYY-MM-DD`, and leaves a
    fresh empty `## [Unreleased]` section above it. CI must be green
-   (the manifest test also checks `VERSION` against the changelog).
+   (the version tests also check `VERSION` against the changelog).
 4. Merge it, then in the GitHub web UI create tag `vX.Y.Z` on the
    merge commit and a GitHub Release from that tag, using the
    `## [X.Y.Z]` changelog section verbatim as the notes. Never move
@@ -44,12 +45,16 @@ the pull request that introduced it.
 
 ## Shared code
 
-`hunter_common.py` and `hunter_bridge.py` are copied into every Hunter
-repository. `shared_code_manifest.json` pins their SHA-256 hashes and
-`tests/test_shared_code_manifest.py` enforces them in the existing CI.
-Changing a shared file therefore requires updating the manifest here and
-propagating the same change (and canonical hash) to the other
-repositories, or recording a `known-divergence` entry with a reason.
-The longer-term shared-package proposal lives in HunterSuite
-(`docs/shared-package-proposal.md`); until it is adopted, vendoring
-plus this manifest is the supported mechanism.
+The shared contract lives in the `hunter-shared` package
+(`feedphantom/hunter-shared`), pinned here at v0.1.1 by full commit SHA
+`62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in `requirements.txt`,
+`requirements-lock.txt` and `pyproject.toml`.
+`tests/test_hunter_shared_pin.py` guards that pin in CI. The local
+`hunter_common.py` and `hunter_bridge.py` are thin compatibility shims
+re-exporting from `hunter_shared.common` / `hunter_shared.bridge` /
+`hunter_shared.ui`; they are not vendored copies, and the old
+`shared_code_manifest.json` is retired. Changing shared behaviour means
+a change in `hunter-shared` followed by a pin bump here (full SHA plus
+the version comment in all three files), not editing a local copy.
+`docs/shared-package-proposal.md` is the historical record of how this
+was adopted.

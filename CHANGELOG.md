@@ -9,6 +9,13 @@ See `RELEASING.md` for how a release is cut.
 
 ### Changed
 
+- Documentation cleanup: `RELEASING.md`, `CONTRIBUTING.md`, `README.md`,
+  `docs/` and the pull request template no longer describe the retired
+  vendored copies / `shared_code_manifest.json`; they now describe the
+  `hunter-shared` v0.1.1 pin (full commit SHA) and the thin local
+  `hunter_common.py` / `hunter_bridge.py` shims. The shared-package
+  proposal is marked adopted/historical.
+
 - Migration to the shared `hunter-shared` package (v0.1.1, pinned by
   full commit SHA in `requirements.txt`, `requirements-lock.txt` and
   `pyproject.toml`), following the DetectionHunter pilot:
