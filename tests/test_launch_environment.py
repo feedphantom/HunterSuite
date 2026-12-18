@@ -1,10 +1,10 @@
 """Each managed child finds CLI tools from its own selected virtual environment."""
 import os
-from contextlib import ExitStack, nullcontext
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from contextlib import ExitStack, nullcontext
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from huntersuite import manager

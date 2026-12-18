@@ -1,12 +1,14 @@
 """Index local snapshots without importing or executing sibling applications."""
 from __future__ import annotations
-from contextlib import contextmanager
+
 import json
-from pathlib import Path
 import sqlite3
-from hunter_common import make_bundle,utc_now
-from hunter_bridge import index_bundle,suite_data_dir,upsert_cases
-from .config import app_root,data_root
+from contextlib import contextmanager
+
+from hunter_bridge import index_bundle, suite_data_dir, upsert_cases
+from hunter_common import make_bundle, utc_now
+
+from .config import app_root, data_root
 
 
 @contextmanager
@@ -75,7 +77,7 @@ def _watch():
         "severity":row["severity"],"kind":row["kind"],"evidence":json.loads(row["evidence_json"])|{
             "demo":bool(row["is_demo"]),"first_seen":row["first_seen"],"watch_rule":row["rule_name"],"status":row["status"],"matches":json.loads(row["matched_json"])}}
         for row in rows]
-    for finding,row in zip(findings,rows):
+    for finding,row in zip(findings,rows,strict=False):
         finding["entity_values"]=list(dict.fromkeys(match["term"] for match in json.loads(row["matched_json"])))
     entities={term:{"type":"keyword","value":term,"label":"WatchHunter target"} for item in findings for term in item["entity_values"]}
     count=0

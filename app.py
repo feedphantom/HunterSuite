@@ -1,19 +1,36 @@
 """Local suite launcher, search, collection controls, delivery and backup UI."""
 from __future__ import annotations
-from datetime import datetime
-from zoneinfo import ZoneInfo
-import json
+
 import ipaddress
 import sqlite3
+from datetime import datetime
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
 import streamlit as st
-from hunter_common import make_bundle,safe_web_url,setup_page,t
-from hunter_bridge import deliveries,index_stats,mark_delivery,remove_search_items,render_case_handoff,search_index,suite_data_dir
-from huntersuite.config import APPS,app_root,backup_targets
-from huntersuite import backups,catalog,installer,manager
+
+from hunter_bridge import (
+    deliveries,
+    index_stats,
+    mark_delivery,
+    remove_search_items,
+    render_case_handoff,
+    search_index,
+    suite_data_dir,
+)
+from hunter_common import make_bundle, render_brand_footer, setup_page, t
+from huntersuite import backups, catalog, health, installer, manager
+from huntersuite.config import APPS, app_root, backup_targets
+from ui_states import (
+    PRIMARY_SHORTCUT,
+    empty_state,
+    error_state,
+    loading,
+    render_ui_preferences,
+)
 
 
-def problem(error): st.error(str(error)[:1000])
+def problem(error): error_state(error)
 
 
 def display_time(value):
@@ -39,7 +56,7 @@ def _start_application(name):
     if manager.port_busy(APPS[name]):
         raise ValueError(t("Puerto ocupado; se conserva el proceso existente de ", "Port occupied; preserving the existing process for ") + name)
     _prepare_application(name)
-    with st.spinner(t("Abriendo ", "Starting ") + name):
+    with loading(name):
         manager.start(name)
     return True
 
@@ -129,7 +146,7 @@ def searching():
     with st.form("global_search"):
         query=st.text_input(t("Dominio, IP, actor, CVE o texto","Domain, IP, actor, CVE or text"),max_chars=500,key="suite_search_query")
         apps=st.multiselect(t("Aplicaciones","Applications"),list(APPS),default=list(APPS),key="suite_search_apps")
-        submitted=st.form_submit_button(t("Buscar","Search"),type="primary")
+        submitted=st.form_submit_button(t("Buscar","Search"),type="primary",shortcut=PRIMARY_SHORTCUT)
     if submitted:
         st.session_state["search_results"]=search_index(query,apps) if apps else []
         st.session_state["suite_search_context"]={"query":query.strip(),"apps":list(apps)}
@@ -140,7 +157,7 @@ def searching():
         if not context["apps"]:
             st.warning(t("Selecciona al menos una aplicación para buscar en el índice local.","Select at least one application to search the local index."))
         elif not rows:
-            st.info(t("No hay coincidencias guardadas en las aplicaciones seleccionadas. Este resultado no determina si una IP es maliciosa o segura.","No saved matches in the selected applications. This result does not determine whether an IP is malicious or safe."))
+            empty_state(t("No hay coincidencias guardadas en las aplicaciones seleccionadas. Este resultado no determina si una IP es maliciosa o segura.","No saved matches in the selected applications. This result does not determine whether an IP is malicious or safe."),filtered=True)
         try:
             address=ipaddress.ip_address(context["query"])
         except ValueError:
@@ -242,6 +259,74 @@ def copying():
         except (ValueError,OSError,sqlite3.Error,RuntimeError) as error: problem(error)
 
 
+def suite_health_view():
+    st.subheader(t("Salud de la suite","Suite health"))
+    st.caption(t("Foto local y de solo lectura: versión instalada frente a la fijada, estado de cada app, última actividad del colector, tamaño de bases/datos y avisos de deriva. Un aviso es una invitación a mirar antes de una demo, no una prueba de avería. Esta vista no hace peticiones de red; solo el botón de release consulta GitHub.",
+                 "Local read-only snapshot: installed vs pinned version, each app's state, last collector activity, database/data sizes and drift warnings. A warning is a prompt to look before a demo, not proof of breakage. This view makes no network requests; only the release button queries GitHub."))
+    if st.button(t("Actualizar salud","Refresh health"),key="refresh_health"): pass
+    report=health.suite_health()
+    a,b,c,d=st.columns(4)
+    a.metric(t("Versión HunterSuite","HunterSuite version"),report["suite_version"] or "—")
+    b.metric(t("Apps abiertas","Apps running"),sum(1 for row in report["apps"] if row["running"]))
+    c.metric(t("Avisos","Warnings"),len(report["warnings"]))
+    d.metric(t("Registros en el índice","Index records"),report["exchange"].get("index_records") if report["exchange"].get("index_records") is not None else "—")
+    st.caption(t("Comprobado: ","Checked: ")+report["checked_at"])
+    def mb(value): return "—" if value is None else f"{value/1e6:.1f} MB"
+    st.dataframe([{t("App","App"):row["app"],
+                   t("Estado","State"):("🟢 "+t("Abierta","Running") if row["running"] else "⚪ "+t("Detenida","Stopped")),
+                   t("Instalación","Installation"):row["installation_state"] or "—",
+                   t("Versión instalada","Installed version"):row["installed_version"] or "—",
+                   t("Versión fijada","Pinned version"):row["pinned_version"] or "—",
+                   t("Combinación fijada","Pinned combination"):(t("Sí","Yes") if row["matches_pin"] else t("No","No") if row["matches_pin"] is False else t("Sin verificar","Unverified")),
+                   t("Datos","Data"):mb(row["data"].get("size_bytes")),
+                   t("Datos modificados","Data modified"):row["data"].get("modified_at") or "—"}
+                  for row in report["apps"]],hide_index=True,width="stretch")
+    collector=report["collector"]
+    st.write({t("Colector WatchHunter: alertas guardadas","WatchHunter collector: stored alerts"):collector.get("alerts") if collector.get("alerts") is not None else "—",
+              t("Última alerta vista","Last alert seen"):collector.get("last_alert_at") or "—",
+              t("Envíos pendientes","Pending deliveries"):report["exchange"].get("pending_deliveries") if report["exchange"].get("pending_deliveries") is not None else "—",
+              t("Envíos con error","Failed deliveries"):report["exchange"].get("error_deliveries") if report["exchange"].get("error_deliveries") is not None else "—",
+              t("Base de intercambio","Exchange database"):mb(report["exchange"].get("size_bytes"))})
+    st.caption(t("La actividad del colector es la última alerta guardada en su base local, no una comprobación en vivo del proceso; para eso está Vigilancia.",
+                 "Collector activity is the last alert stored in its local database, not a live process check; Monitoring is the place for that."))
+    warning_labels={
+        "not_installed":t("sin descargar","not downloaded"),
+        "needs_environment":t("falta preparar el entorno","environment setup required"),
+        "installation_conflict":t("carpeta incompatible","folder conflict"),
+        "version_drift":t("versión distinta de la fijada","version differs from the pin"),
+        "provenance_unverified":t("procedencia sin verificar","provenance unverified"),
+        "port_busy_not_running":t("puerto ocupado sin responder como Streamlit","port busy, not answering as Streamlit"),
+        "data_missing":t("no existe su base/dataset local","local database/dataset missing"),
+        "data_large":t("base/datos muy grande","very large database/data"),
+        "dataset_stale":t("dataset MITRE con más de 90 días","MITRE dataset over 90 days old"),
+        "pending_deliveries":t("envíos pendientes a expedientes","pending case deliveries"),
+        "delivery_errors":t("envíos con error","failed deliveries"),
+        "manifest_error":t("manifiesto de versiones ilegible","pinned-version manifest unreadable"),
+        "suite_version_mismatch":t("VERSION y manifiesto no coinciden","VERSION and manifest disagree"),
+        "installation_check_failed":t("no se pudo comprobar la instalación","installation check failed"),
+        "status_check_failed":t("no se pudo comprobar el estado","status check failed"),
+    }
+    if report["warnings"]:
+        for warning in report["warnings"]:
+            st.warning(warning["app"]+": "+warning_labels.get(warning["code"],warning["code"])+((" · "+warning["detail"]) if warning["detail"] else ""))
+    else:
+        st.success(t("Sin avisos: versiones, instalaciones y datos coinciden con lo esperado.","No warnings: versions, installations and data match expectations."))
+    if st.button(t("Comprobar si hay release nueva de HunterSuite (red)","Check for a newer HunterSuite release (network)"),key="check_release"):
+        with st.spinner(t("Consultando GitHub…","Checking GitHub…")):
+            st.session_state["suite_release_check"]=health.check_latest_release(report["suite_version"])
+    release=st.session_state.get("suite_release_check")
+    if release:
+        if release["error"]:
+            st.warning(t("No se pudo comprobar la release: ","Could not check the release: ")+release["error"])
+        elif release["update_available"]:
+            st.info(t(f"Hay una release más nueva: {release['latest']} (actual {release['current']}). No se descarga ni instala nada automáticamente.",
+                      f"A newer release exists: {release['latest']} (current {release['current']}). Nothing is downloaded or installed automatically."))
+            if release["url"]: st.link_button(t("Ver release ↗","View release ↗"),release["url"])
+        else:
+            st.success(t(f"Sin release más nueva que {release['current']} (última publicada: {release['latest']}).",
+                         f"No release newer than {release['current']} (latest published: {release['latest']})."))
+
+
 def sources():
     st.subheader(t("Fuentes y flujo de trabajo","Sources and workflow"))
     definitions=[
@@ -264,11 +349,15 @@ def sources():
 
 def main():
     setup_page("HunterSuite",t("Control, búsqueda y continuidad de tus investigaciones","Control, search and continuity for your investigations"),"🧭")
-    views={"control":t("Aplicaciones","Applications"),"search":t("Buscador global","Global search"),"watch":t("Vigilancia","Monitoring"),
+    render_ui_preferences()
+    views={"control":t("Aplicaciones","Applications"),"health":t("Salud","Health"),"search":t("Buscador global","Global search"),"watch":t("Vigilancia","Monitoring"),
            "exchange":t("Envíos","Deliveries"),"backups":t("Copias","Backups"),"sources":t("Fuentes","Sources")}
     view=st.sidebar.radio(t("Sección","Section"),list(views),format_func=views.get,key="hub_view")
-    try: {"control":control,"search":searching,"watch":watching,"exchange":exchanging,"backups":copying,"sources":sources}[view]()
+    try: {"control":control,"health":suite_health_view,"search":searching,"watch":watching,"exchange":exchanging,"backups":copying,"sources":sources}[view]()
     except (ValueError,OSError,sqlite3.Error) as error: problem(error)
+
+
+    render_brand_footer("HunterSuite")
 
 
 if __name__=="__main__": main()
