@@ -68,7 +68,7 @@ jobs:
       - name: Install suite dependencies
         run: |
           python -m pip install -r HunterSuite/requirements.txt
-          python -m pip install git+https://github.com/feedphantom/hunter-shared.git@v0.1.0
+          python -m pip install git+https://github.com/feedphantom/hunter-shared.git@v0.1.0 python-dotenv PyYAML dnspython python-whois plotly pycountry filelock
       - name: Cross-repo bundle contract (synthetic, no network in tests)
         env:
           PYTHONDONTWRITEBYTECODE: "1"
