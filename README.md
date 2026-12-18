@@ -6,7 +6,7 @@
 
 Local control panel for APTHunter, InfoHunter, WatchHunter, DetectionHunter, ReverseHunter, and CaseHunter. Includes a launcher, shared search, collector monitoring, a delivery inbox, and restorable backups. Spanish/English interface.
 
-![HunterSuite control panel](assets/huntersuite-overview.png)
+![HunterSuite control panel](assets/huntersuite-overview.png)![HunterSuite second view](assets/huntersuite-second-view.png)
 
 ## Part of the Hunter suite
 
