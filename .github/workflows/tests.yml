@@ -67,7 +67,7 @@ jobs:
           python-version: "3.12"
       - name: Install suite dependencies
         run: |
-          python -m pip install -r HunterSuite/requirements.txt
+          python -m pip install -r HunterSuite/requirements.txt -r InfoHunter/requirements.txt -r APTHunter/requirements.txt -r DetectionHunter/requirements.txt -r WatchHunter/requirements.txt -r CaseHunter/requirements.txt -r ReverseHunter/requirements.txt
           python -m pip install git+https://github.com/feedphantom/hunter-shared.git@v0.1.0
       - name: Cross-repo bundle contract (synthetic, no network in tests)
         env:
