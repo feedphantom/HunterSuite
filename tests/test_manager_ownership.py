@@ -1,12 +1,12 @@
 """Owned Windows jobs, startup cleanup, restore-writer detection and real lifecycle."""
 import json
 import os
-from pathlib import Path
 import socket
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from huntersuite import manager, winjob

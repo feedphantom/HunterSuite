@@ -1,12 +1,13 @@
 """Installer actions stay explicit and finish before a managed app is started."""
-from contextlib import ExitStack
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+
 from huntersuite.config import APPS
 
 

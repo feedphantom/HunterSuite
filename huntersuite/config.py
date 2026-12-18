@@ -1,7 +1,9 @@
 """Fixed application registry; process and backup paths are never taken from feeds."""
 from __future__ import annotations
+
 import os
 from pathlib import Path
+
 from hunter_bridge import suite_data_dir
 
 APPS = {"APTHunter":8501,"InfoHunter":8504,"WatchHunter":8510,"DetectionHunter":8511,"ReverseHunter":8513,"CaseHunter":8512}
