@@ -1,25 +1,16 @@
 """Local suite launcher, search, collection controls, delivery and backup UI."""
 from __future__ import annotations
-
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import json
 import ipaddress
 import sqlite3
-from datetime import datetime
 from urllib.parse import urlencode
-from zoneinfo import ZoneInfo
-
 import streamlit as st
-from hunter_bridge import (
-    deliveries,
-    index_stats,
-    mark_delivery,
-    remove_search_items,
-    render_case_handoff,
-    search_index,
-    suite_data_dir,
-)
-from hunter_common import make_bundle, render_brand_footer, setup_page, t
-from huntersuite import backups, catalog, installer, manager
-from huntersuite.config import APPS, app_root, backup_targets
+from hunter_common import make_bundle,safe_web_url,setup_page,t, render_brand_footer
+from hunter_bridge import deliveries,index_stats,mark_delivery,remove_search_items,render_case_handoff,search_index,suite_data_dir
+from huntersuite.config import APPS,app_root,backup_targets
+from huntersuite import backups,catalog,installer,manager
 
 
 def problem(error): st.error(str(error)[:1000])
@@ -158,7 +149,7 @@ def searching():
             url=f"http://127.0.0.1:{APPS['InfoHunter']}/?"+urlencode({"section":"ip-reputation","ip":str(address),"lang":st.session_state.get("ui_language","es")})
             st.link_button(t("Consultar reputación de esta IP en InfoHunter ↗","Check this IP in InfoHunter ↗"),url)
             st.caption(t("IP de la última búsqueda: {ip}. El enlace abre InfoHunter con esa IP rellenada. Elige AbuseIPDB o RIPEstat y pulsa Consultar allí. Si la app está detenida, iníciala desde Aplicaciones.","Last searched IP: {ip}. The link opens InfoHunter with that IP prefilled. Choose AbuseIPDB or RIPEstat and click Query there. If the app is stopped, start it from Applications.").format(ip=str(address)))
-    for _number,row in enumerate(rows):
+    for number,row in enumerate(rows):
         with st.expander(f"{row['producer']} · {row['title']}"):
             st.text(row["summary"])
             st.caption(row["source"]+" · "+row["observed_at"])
