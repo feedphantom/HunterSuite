@@ -150,6 +150,23 @@ cross-enrichment, DetectionHunter Sigma rule drafts, and the printable
 CaseHunter case report.
 Validate it with `python examples/demo/validate_demo.py`.
 
+## Suite page
+
+[`docs/index.html`](docs/index.html) is a static, dependency-free page
+presenting the seven tools, the synthetic demo and the pinned releases
+(English with a Spanish summary; no external resources). It is ready for
+GitHub Pages: enable **Settings → Pages → Deploy from a branch → `main` /
+`/docs`** in the repository settings, after which it is served at
+`https://feedphantom.github.io/HunterSuite/`. Until Pages is enabled the
+file can be opened directly in a browser.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, ground rules (local-first,
+no automatic attribution, synthetic data only, ES/EN strings) and the PR
+checklist. Security reports follow [SECURITY.md](SECURITY.md): private
+first, synthetic reproducers only.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).

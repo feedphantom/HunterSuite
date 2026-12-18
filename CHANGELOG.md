@@ -7,6 +7,14 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Added
+
+- Static suite page in `docs/index.html` (seven tools, demo, pinned
+  releases, ES summary, no external resources), ready for GitHub Pages
+  from `main`/`docs` once enabled in repository settings.
+- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
+  tab, synthetic reproducers only) and issue/PR templates.
+
 ### Changed
 
 - All six pinned tool tags are now published (InfoHunter v0.2.0,
