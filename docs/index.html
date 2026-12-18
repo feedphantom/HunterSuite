@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter suite — local-first CTI tools</title>
+<meta name="description" content="Seven local-first, open-source CTI tools that exchange findings as hunter.bundle/v1 bundles. No automatic attribution; the analyst stays in control.">
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --text:#e6edf3;
+          --muted:#9da7b3; --accent:#f85149; --border:#30363d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.55; }
+  main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  .eyebrow { color:var(--accent); letter-spacing:.15em; font-size:.8rem;
+             font-weight:650; text-transform:uppercase; }
+  h1 { font-size:2.4rem; margin:.3rem 0 .5rem; letter-spacing:-.02em; }
+  h2 { margin-top:2.5rem; border-bottom:1px solid var(--border);
+       padding-bottom:.4rem; }
+  .lede { font-size:1.15rem; color:var(--muted); max-width:46rem; }
+  .grid { display:grid; gap:1rem;
+          grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  .card { background:var(--panel); border:1px solid var(--border);
+          border-radius:.8rem; padding:1rem 1.1rem; }
+  .card h3 { margin:.1rem 0 .4rem; }
+  .card p { color:var(--muted); margin:.3rem 0 .6rem; }
+  a { color:#58a6ff; }
+  .version { font-size:.85rem; color:var(--muted); }
+  table { border-collapse:collapse; width:100%; }
+  th, td { border:1px solid var(--border); padding:.5rem .7rem;
+           text-align:left; }
+  th { background:var(--panel); }
+  code { background:var(--panel); padding:.1rem .35rem; border-radius:.3rem; }
+  .principles li { margin:.4rem 0; }
+  footer { margin-top:3rem; color:var(--muted); font-size:.9rem;
+           border-top:1px solid var(--border); padding-top:1rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Hunter Suite / Local workspace</p>
+  <h1>Hunter: local-first CTI, analyst in control</h1>
+  <p class="lede">Seven open-source tools that follow one investigation
+  workflow end to end — monitor public sources, add ATT&amp;CK context, run
+  on-demand OSINT, review logs, triage samples statically and organise the
+  case — exchanging findings as <code>hunter.bundle/v1</code> bundles with
+  provenance. Everything runs locally; nothing is attributed automatically,
+  and imported intelligence stays unverified until an analyst assesses it.</p>
+  <p><a href="https://github.com/feedphantom/HunterSuite/tree/main/examples/demo">End-to-end synthetic demo</a>
+     · <a href="https://github.com/feedphantom/HunterSuite">HunterSuite on GitHub</a>
+     · <a href="#es">Resumen en español</a></p>
+
+  <h2>The seven tools</h2>
+  <div class="grid">
+    <section class="card"><h3>WatchHunter</h3>
+      <p>Public-source monitoring with prioritised, scored alerts and local
+      notifications.</p>
+      <p class="version">v1.1.0 ·
+        <a href="https://github.com/feedphantom/WatchHunter">repo</a> ·
+        <a href="https://github.com/feedphantom/WatchHunter/releases/tag/v1.1.0">release</a></p></section>
+    <section class="card"><h3>APTHunter</h3>
+      <p>MITRE ATT&amp;CK group/technique context, snapshot diffs and
+      Navigator layers. Context, never automatic attribution.</p>
+      <p class="version">v0.2.0 ·
+        <a href="https://github.com/feedphantom/APTHunter">repo</a> ·
+        <a href="https://github.com/feedphantom/APTHunter/releases/tag/v0.2.0">release</a></p></section>
+    <section class="card"><h3>InfoHunter</h3>
+      <p>On-demand OSINT for domains, emails, usernames and IPs, with
+      cross-enrichment warnings, PDF reports, STIX 2.1 export and
+      STIX/MISP import preview.</p>
+      <p class="version">v0.2.0 ·
+        <a href="https://github.com/feedphantom/InfoHunter">repo</a> ·
+        <a href="https://github.com/feedphantom/InfoHunter/releases/tag/v0.2.0">release</a></p></section>
+    <section class="card"><h3>DetectionHunter</h3>
+      <p>Windows/Sysmon, EVTX and Linux auth.log review with explainable
+      hypotheses and experimental Sigma drafts.</p>
+      <p class="version">v1.1.0 ·
+        <a href="https://github.com/feedphantom/DetectionHunter">repo</a> ·
+        <a href="https://github.com/feedphantom/DetectionHunter/releases/tag/v1.1.0">release</a></p></section>
+    <section class="card"><h3>ReverseHunter</h3>
+      <p>Static PE/ELF/Mach-O/.NET triage — hashes, imports, strings, IoC
+      and ATT&amp;CK capability leads. The sample is never executed.</p>
+      <p class="version">v0.2.0 ·
+        <a href="https://github.com/feedphantom/ReverseHunter">repo</a> ·
+        <a href="https://github.com/feedphantom/ReverseHunter/releases/tag/v0.2.0">release</a></p></section>
+    <section class="card"><h3>CaseHunter</h3>
+      <p>Local cases with entities, graph, evidence attachments with
+      SHA-256 custody log, printable reports, and STIX 2.1 / MISP
+      import-export with everything unverified by default.</p>
+      <p class="version">v1.1.0 ·
+        <a href="https://github.com/feedphantom/CaseHunter">repo</a> ·
+        <a href="https://github.com/feedphantom/CaseHunter/releases/tag/v1.1.0">release</a></p></section>
+    <section class="card"><h3>HunterSuite</h3>
+      <p>Launcher and control panel: pinned known-good versions, shared
+      search, collector monitoring, case inbox and restorable backups.</p>
+      <p class="version">v0.2.0 ·
+        <a href="https://github.com/feedphantom/HunterSuite">repo</a> ·
+        <a href="https://github.com/feedphantom/HunterSuite/releases/tag/v0.2.0">release</a></p></section>
+  </div>
+
+  <h2>Principles</h2>
+  <ul class="principles">
+    <li><strong>Local-first.</strong> Data stays on the analyst's machine;
+    interfaces bind to localhost and have no telemetry or accounts.</li>
+    <li><strong>No automatic attribution.</strong> Scores, labels and source
+    claims are triage aids; validation and confidence are analyst decisions.</li>
+    <li><strong>Provenance everywhere.</strong> Bundles carry producer,
+    external IDs and timestamps; re-imports deduplicate instead of
+    overwriting assessments.</li>
+    <li><strong>Honest limits.</strong> Experimental features (Sigma drafts,
+    YARA layer, EVTX subset) say so in the UI and the README.</li>
+    <li><strong>Synthetic demos.</strong> The end-to-end demo uses invented
+    data (<code>gateway.example.test</code> → <code>192.0.2.42</code>) and
+    runs offline: 16 findings, 14 entities.</li>
+  </ul>
+
+  <h2>Try it</h2>
+  <p>Clone HunterSuite and start the panel; it can download and prepare the
+  other six tools at their pinned, released versions
+  (<code>suite_versions.json</code>). Python 3.11+ and Git required.</p>
+  <p><code>git clone https://github.com/feedphantom/HunterSuite.git</code></p>
+  <p>Each tool also installs and runs on its own; see its README. Interfaces
+  are bilingual (Spanish/English) and CI runs on Ubuntu and Windows.</p>
+
+  <h2 id="es">Resumen en español</h2>
+  <p>Hunter es una suite CTI de código abierto y local-first: siete
+  herramientas (WatchHunter, APTHunter, InfoHunter, DetectionHunter,
+  ReverseHunter, CaseHunter y HunterSuite) que intercambian hallazgos como
+  bundles <code>hunter.bundle/v1</code> con procedencia. Sin atribución
+  automática: todo lo importado entra sin verificar y la valoración es del
+  analista. La demo de principio a fin usa datos sintéticos y funciona sin
+  red; las interfaces son ES/EN.</p>
+
+  <footer>
+    MIT licensed. Contributions welcome — see each repo's
+    <code>CONTRIBUTING.md</code>; security reports follow
+    <code>SECURITY.md</code> (private first, synthetic reproducers only).
+    This page is static and loads no external resources.
+  </footer>
+</main>
+</body>
+</html>

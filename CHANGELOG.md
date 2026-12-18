@@ -16,6 +16,11 @@ See `RELEASING.md` for how a release is cut.
   the explicit newer-release check against the GitHub releases API, which
   reports and never installs; failures are shown, not hidden.
 - Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux.
+- Static suite page in `docs/index.html` (seven tools, demo, pinned
+  releases, ES summary, no external resources), ready for GitHub Pages
+  from `main`/`docs` once enabled in repository settings.
+- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
+  tab, synthetic reproducers only) and issue/PR templates.
 
 ### Changed
 
