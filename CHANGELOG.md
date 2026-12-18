@@ -21,6 +21,14 @@ See `RELEASING.md` for how a release is cut.
   from `main`/`docs` once enabled in repository settings.
 - `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
   tab, synthetic reproducers only) and issue/PR templates.
+- Unified `hunter` CLI (`python hunter.py ...`, docs in
+  `docs/cli.md`): `estado` (pinned vs installed versions, ports,
+  shared-index summary, `--json`), `buscar` over the local index,
+  `analizar` reusing the InfoHunter/APTHunter/WatchHunter CLIs and
+  adding DetectionHunter/ReverseHunter runners (static triage, the
+  sample is never executed), and `exportar` for bundles, cases and
+  the index as printable HTML/Markdown/CSV/JSON with TLP marking.
+  Local-first: no downloads, missing checkouts are a clear error.
 
 ### Changed
 

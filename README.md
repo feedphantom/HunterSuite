@@ -23,6 +23,13 @@ See the [end-to-end demo](https://github.com/feedphantom/HunterSuite/tree/main/e
 
 On macOS/Linux, start it with `bash run.sh` (equivalent of `run.ps1` on Windows; `bash run.sh --install-only` only prepares `.venv`). It serves on `http://127.0.0.1:8500`. For a reproducible install of the pinned stack, `requirements-lock.txt` freezes the full dependency set (see the header of that file for the Python versions it covers); `requirements.txt` remains the direct-dependency list.
 
+## Command line
+
+`python hunter.py estado|buscar|analizar|exportar ...` scripts the
+suite without the panel (status as JSON, per-tool analysis reusing
+each tool's CLI, TLP-marked HTML/Markdown/CSV exports). See
+[`docs/cli.md`](docs/cli.md).
+
 ## Startup
 
 From this folder in PowerShell:
