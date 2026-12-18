@@ -7,6 +7,20 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Changed
+
+- Migration to the shared `hunter-shared` package (v0.1.1, pinned by
+  full commit SHA in `requirements.txt`, `requirements-lock.txt` and
+  `pyproject.toml`), following the DetectionHunter pilot:
+  `hunter_common.py` and `hunter_bridge.py` are now thin
+  compatibility shims re-exporting from `hunter_shared.common` /
+  `hunter_shared.bridge` / `hunter_shared.ui`, including the suite
+  branding helpers (`setup_page`, brand header/footer, icon/version
+  resolution via this checkout as `base_dir`), so
+  `shared_code_manifest.json` is retired in favour of a pin test.
+  Bundle/index contract, `suite_versions.json` tool pins and the demo
+  are unchanged; rollback is reverting this change.
+
 ### Added
 
 - Suite health view (**Salud / Health**, ES/EN): local read-only snapshot
