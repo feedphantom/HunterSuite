@@ -82,7 +82,7 @@ class InstallerInterfaceTests(unittest.TestCase):
         app = self.open()
         app.button(key='start_InfoHunter').click().run()
         self.assertFalse(app.exception)
-        self.assertTrue(any('GitHub repository unavailable' in item.value for item in app.error))
+        self.assertTrue(any('GitHub repository unavailable' in item.value for item in app.markdown))
         self.start.assert_not_called()
 
     def test_prepare_all_does_not_start_applications(self):
