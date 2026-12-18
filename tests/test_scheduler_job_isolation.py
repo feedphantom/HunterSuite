@@ -1,14 +1,14 @@
 """Cross-installation real Windows integration: UI Job != collector lifetime."""
 import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import time
 import unittest
+from pathlib import Path
 
-from huntersuite.config import app_root, interpreter
 from huntersuite import winjob
+from huntersuite.config import app_root, interpreter
 
 
 @unittest.skipUnless(os.name == "nt", "Windows Job Object integration")
