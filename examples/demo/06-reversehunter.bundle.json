@@ -1,0 +1,321 @@
+{
+  "schema": "hunter.bundle/v1",
+  "producer": "ReverseHunter",
+  "exported_at": "2026-12-17T10:50:07+00:00",
+  "findings": [
+    {
+      "id": "rh-a69542a33263168492be1d28",
+      "title": "Static triage: demo.exe (PE, 1509 bytes)",
+      "summary": "Entropy 2.539; 2 sections; 5 imports; 16 strings. Sample was not executed. Capabilities are leads, not a verdict.",
+      "source": "ReverseHunter static triage",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "info",
+      "kind": "static_triage",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033",
+        "gateway.example.test",
+        "example.test",
+        "192.0.2.42"
+      ],
+      "evidence": {
+        "hashes": {
+          "md5": "da803867f1e3f8983e3049c29190bbcc",
+          "sha1": "0d468234ecb46f42f09cd193050ff17b012d752d",
+          "sha256": "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+        },
+        "entropy": 2.539,
+        "sections": [
+          {
+            "name": ".text",
+            "virtual_size": 120,
+            "virtual_address": 4096,
+            "raw_size": 512,
+            "raw_offset": 512,
+            "entropy": 0.95,
+            "executable": true,
+            "writable": false
+          },
+          {
+            "name": ".rdata",
+            "virtual_size": 485,
+            "virtual_address": 8192,
+            "raw_size": 512,
+            "raw_offset": 1024,
+            "entropy": 4.491,
+            "executable": false,
+            "writable": false
+          }
+        ],
+        "notes": [],
+        "obfuscation": {
+          "packers": [],
+          "indicators": [
+            "6 single-byte XOR string candidate(s) recovered (see xor_strings)"
+          ],
+          "overlay": {
+            "size": 0,
+            "offset": null
+          },
+          "xor_strings": [
+            {
+              "offset": 1180,
+              "key": 32,
+              "text": "vIRTUALaLLOCeX    wRITEpROCESSmEMORY    cREATErEMOTEtHREAD    iSdEBUGGERpRESENT   sLEEP rEVERSEhUNTER",
+              "score": 5,
+              "encoding": "xor-single-byte"
+            },
+            {
+              "offset": 1367,
+              "key": 32,
+              "text": "hkcu|sOFTWARE|mICROSOFT|wINDOWS|cURRENTvERSION|rUN|dEMO gLOBAL|rEVERSEhUNTERdEMOmUTEX c",
+              "score": 5,
+              "encoding": "xor-single-byte"
+            },
+            {
+              "offset": 1276,
+              "key": 65,
+              "text": "4/5$3a28/5)$5(\"a%$,.ala(/$35ma/$7$3a$9$\"45$%A)5512{nn& 5$6 8o$9 ,1-$o5$25n#$ \"./ApxsoqosousA",
+              "score": 3,
+              "encoding": "xor-single-byte"
+            },
+            {
+              "offset": 1276,
+              "key": 73,
+              "text": "<'=,;i:0'=!,= *i-,$&idi ',;=ei',?,;i,1,*<=,-I!==9:sff.(=,>(0g,1($9%,g=,:=f+,(*&'Ixp{gyg{g}{I",
+              "score": 3,
+              "encoding": "xor-single-byte"
+            },
+            {
+              "offset": 1276,
+              "key": 78,
+              "text": "; :+<n=7 :&+:'-n*+#!ncn' +<:bn +8+<n+6+-;:+*N&::>=taa)/:+9/7`+6/#>\"+`:+=:a,+/-! N",
+              "score": 3,
+              "encoding": "xor-single-byte"
+            },
+            {
+              "offset": 1305,
+              "key": 83,
+              "text": "s=6%6!s6+60&'67S;''# i||42'6$2*}6+2>#?6}'6 '|1620<=Sbja}c}a}gaS",
+              "score": 3,
+              "encoding": "xor-single-byte"
+            }
+          ],
+          "xor_scan": {
+            "scanned_bytes": 1509,
+            "truncated": false,
+            "total_candidates": 6
+          }
+        },
+        "disassembly": {
+          "available": false,
+          "arch": "x86_64",
+          "api_calls": [],
+          "string_refs": [],
+          "patterns": [],
+          "reason": "Capstone not installed or architecture unsupported"
+        },
+        "warnings": [],
+        "executed": false,
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    },
+    {
+      "id": "rh-300ebca81e302bda094d852b",
+      "title": "Capability lead: Remote memory allocation (T1055)",
+      "summary": "Observed statically in imports/strings; does not prove the code runs.",
+      "source": "ReverseHunter static triage",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "low",
+      "kind": "capability",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+      ],
+      "evidence": {
+        "technique": "T1055",
+        "attack_url": "https://attack.mitre.org/techniques/T1055/",
+        "observed": [
+          "KERNEL32.dll!CreateRemoteThread",
+          "KERNEL32.dll!VirtualAllocEx",
+          "KERNEL32.dll!WriteProcessMemory"
+        ],
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    },
+    {
+      "id": "rh-9db5b886918fae20a27c4b9d",
+      "title": "Capability lead: Delay surface (T1497.003)",
+      "summary": "Observed statically in imports/strings; does not prove the code runs.",
+      "source": "ReverseHunter static triage",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "low",
+      "kind": "capability",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+      ],
+      "evidence": {
+        "technique": "T1497.003",
+        "attack_url": "https://attack.mitre.org/techniques/T1497/003/",
+        "observed": [
+          "KERNEL32.dll!Sleep"
+        ],
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    },
+    {
+      "id": "rh-a3a8c98d684088d1523ce362",
+      "title": "Capability lead: Run-key persistence string (T1547.001)",
+      "summary": "Observed statically in imports/strings; does not prove the code runs.",
+      "source": "ReverseHunter static triage",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "low",
+      "kind": "capability",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+      ],
+      "evidence": {
+        "technique": "T1547.001",
+        "attack_url": "https://attack.mitre.org/techniques/T1547/001/",
+        "observed": [
+          "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Demo"
+        ],
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    },
+    {
+      "id": "rh-8468e0437b0b3cd46ff2755f",
+      "title": "Capability lead: Debugger check (T1622)",
+      "summary": "Observed statically in imports/strings; does not prove the code runs.",
+      "source": "ReverseHunter static triage",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "low",
+      "kind": "capability",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+      ],
+      "evidence": {
+        "technique": "T1622",
+        "attack_url": "https://attack.mitre.org/techniques/T1622/",
+        "observed": [
+          "KERNEL32.dll!IsDebuggerPresent"
+        ],
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    },
+    {
+      "id": "rh-2e883fda2d7f0afe36acfdca",
+      "title": "Capability rule: classic process injection (T1055)",
+      "summary": "Combined import/string/disassembly features matched statically; does not prove the code runs.",
+      "source": "ReverseHunter capability rules",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "low",
+      "kind": "capability_rule",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+      ],
+      "evidence": {
+        "technique": "T1055",
+        "namespace": "injection",
+        "attack_url": "https://attack.mitre.org/techniques/T1055/",
+        "observed": [
+          "KERNEL32.dll!CreateRemoteThread",
+          "KERNEL32.dll!VirtualAllocEx",
+          "KERNEL32.dll!WriteProcessMemory"
+        ],
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    },
+    {
+      "id": "rh-ce84a42f7320fd5240ae1a42",
+      "title": "Capability rule: unpacking / deobfuscation surface (T1140)",
+      "summary": "Combined import/string/disassembly features matched statically; does not prove the code runs.",
+      "source": "ReverseHunter capability rules",
+      "observed_at": "2026-12-17T10:50:07+00:00",
+      "severity": "low",
+      "kind": "capability_rule",
+      "entity_values": [
+        "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033"
+      ],
+      "evidence": {
+        "technique": "T1140",
+        "namespace": "defense-evasion",
+        "attack_url": "https://attack.mitre.org/techniques/T1140/",
+        "observed": [
+          "6 XOR string candidate(s)",
+          "KERNEL32.dll!VirtualAllocEx"
+        ],
+        "verification": "unverified"
+      },
+      "source_url": "",
+      "event_at": ""
+    }
+  ],
+  "entities": [
+    {
+      "type": "domain",
+      "value": "gateway.example.test",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "domain",
+      "value": "example.test",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "ip",
+      "value": "192.0.2.42",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "url",
+      "value": "https://gateway.example.test/beacon",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "email",
+      "value": "demo@example.test",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Demo",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "mutex",
+      "value": "Global\\ReverseHunterDemoMutex",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "mutex",
+      "value": "Local\\demo.dat",
+      "label": "ReverseHunter static triage"
+    },
+    {
+      "type": "hash_md5",
+      "value": "da803867f1e3f8983e3049c29190bbcc",
+      "label": "Analysed file hash (not executed)"
+    },
+    {
+      "type": "hash_sha1",
+      "value": "0d468234ecb46f42f09cd193050ff17b012d752d",
+      "label": "Analysed file hash (not executed)"
+    },
+    {
+      "type": "hash_sha256",
+      "value": "6ef063c578295f35389c726da9ef474a6a3458d8903de6f8bd650a0eba8f7033",
+      "label": "Analysed file hash (not executed)"
+    }
+  ]
+}

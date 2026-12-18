@@ -1,12 +1,13 @@
 """Installer actions stay explicit and finish before a managed app is started."""
-from contextlib import ExitStack
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+
 from huntersuite.config import APPS
 
 
@@ -81,7 +82,7 @@ class InstallerInterfaceTests(unittest.TestCase):
         app = self.open()
         app.button(key='start_InfoHunter').click().run()
         self.assertFalse(app.exception)
-        self.assertTrue(any('GitHub repository unavailable' in item.value for item in app.error))
+        self.assertTrue(any('GitHub repository unavailable' in item.value for item in app.markdown))
         self.start.assert_not_called()
 
     def test_prepare_all_does_not_start_applications(self):
