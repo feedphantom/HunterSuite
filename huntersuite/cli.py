@@ -23,11 +23,12 @@ subcommand in their own interpreter so their packages never shadow
 HunterSuite's in this process. ReverseHunter triage is static: the
 sample is read as bytes and never executed.
 
-This module works with the vendored ``hunter_common``/``hunter_bridge``
-copies today; when HunterSuite pins the published ``hunter-shared``
-package, the imports move to ``hunter_shared.*`` and
-``huntersuite/reports.py`` (a transitional copy of
-``hunter_shared.reports``) is deleted.
+HunterSuite already pins the published ``hunter-shared`` package
+(v0.1.1, by full commit SHA); ``hunter_common`` / ``hunter_bridge``
+are thin local shims re-exporting ``hunter_shared.*`` and new code
+imports ``hunter_shared`` directly. ``huntersuite/reports.py`` is
+still a local copy of ``hunter_shared.reports``, kept for now;
+replacing it with the package import is a separate migration.
 """
 from __future__ import annotations
 
