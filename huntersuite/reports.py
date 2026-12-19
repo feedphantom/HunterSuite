@@ -1,9 +1,10 @@
-"""Report rendering for Hunter bundles (transitional local copy).
+"""Report rendering for Hunter bundles (local copy, kept for now).
 
-This is the `hunter_shared.reports` template copied until HunterSuite
-pins the published hunter-shared package; replace this module with
-`from hunter_shared import reports` in that migration PR and delete
-the copy. Keep behaviour identical to the package version meanwhile.
+HunterSuite already pins the published `hunter-shared` package
+(v0.1.1, by full commit SHA), but this module is still a local copy
+of `hunter_shared.reports`; replacing it with
+`from hunter_shared import reports` is a separate migration. Keep
+behaviour identical to the package version meanwhile.
 
 One template for every tool: a printable HTML report (the browser's
 "print to PDF" is the PDF path until a tool opts into a PDF engine),
