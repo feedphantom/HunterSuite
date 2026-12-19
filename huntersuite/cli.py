@@ -24,7 +24,7 @@ HunterSuite's in this process. ReverseHunter triage is static: the
 sample is read as bytes and never executed.
 
 HunterSuite already pins the published ``hunter-shared`` package
-(v0.1.1, by full commit SHA); ``hunter_common`` / ``hunter_bridge``
+(v0.2.0, by full commit SHA); ``hunter_common`` / ``hunter_bridge``
 are thin local shims re-exporting ``hunter_shared.*`` and new code
 imports ``hunter_shared`` directly. ``huntersuite/reports.py`` is
 still a local copy of ``hunter_shared.reports``, kept for now;

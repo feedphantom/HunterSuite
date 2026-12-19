@@ -72,8 +72,8 @@ CaseHunter en solo lectura.
   de ejecución.
 - `HUNTER_SUITE_APPS_ROOT` y `HUNTER_SUITE_DIR` se respetan igual
   que en el panel.
-- HunterSuite ya fija el paquete `hunter-shared` v0.1.1 por SHA
-  completo (`62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` en `requirements.txt`,
+- HunterSuite ya fija el paquete `hunter-shared` v0.2.0 por SHA
+  completo (`f3da90318bef125f8499b62f547b0c02551b5ea0` en `requirements.txt`,
   `requirements-lock.txt` y `pyproject.toml`), y `hunter_common.py` /
   `hunter_bridge.py` son shims finos sobre `hunter_shared.*`.
   `huntersuite/reports.py` sigue siendo una copia transitoria de
