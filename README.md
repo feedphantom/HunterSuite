@@ -51,6 +51,39 @@ If the `streamlit` command is unavailable, use `python -m streamlit run app.py -
 
 Open http://127.0.0.1:8500. The launcher installs its own dependencies into `.venv` if needed. Requires Python 3.11 or later; the panel has been checked on Windows with Python 3.14. You can download only HunterSuite: the panel can download and prepare the other applications when you click their launch buttons. The panel recognizes existing `.venv` and `venv` environments. `HunterSuite.code-workspace`, included in the full package, lets you open all seven projects in VS Code.
 
+## Install the whole suite on a clean machine
+
+With only Python 3.11+ and Git installed, one stdlib-only script clones
+all seven tools at the tags pinned in `suite_versions.json` (never the
+default branch), creates a `.venv` per tool, installs each tool's
+dependencies (including InfoHunter's optional OSINT/PDF extras), leaves a
+`hunter` launcher in the destination folder and verifies the result
+offline (`VERSION` against every pin, `hunter estado --json`, and
+`hunter update` when the pinned HunterSuite provides it):
+
+```bash
+curl -O https://raw.githubusercontent.com/feedphantom/HunterSuite/main/install.py
+python3 install.py --dry-run                 # print the plan, touch nothing
+python3 install.py --dest ~/hunter-suite     # clone + venvs + verify
+~/hunter-suite/hunter estado                 # unified CLI (add ~/hunter-suite to PATH for `hunter`)
+cd ~/hunter-suite/HunterSuite && bash run.sh # panel (run.ps1 on Windows)
+```
+
+On Windows use `py install.py --dest %USERPROFILE%\hunter-suite` and
+`hunter.cmd`. No sudo; nothing is written outside `--dest`. Re-running is
+idempotent/resumable: ready tools are reused and pip only runs again when
+a tool's requirement files changed. An existing checkout that is dirty,
+declares a different `VERSION` or does not look like the tool is reported
+as a conflict and left exactly as found — it is never overwritten, pulled
+or checked out over; fix it by hand and re-run. Run from a HunterSuite
+checkout, the script reads that checkout's `suite_versions.json`; the
+single-file download uses the same pinned combination embedded in
+`install.py` (a test keeps both in sync). `--only HunterSuite,InfoHunter`
+installs a subset, `--python` picks the interpreter for the venvs and
+`--skip-verify` skips the final offline check. This complements the panel
+installer below, which prepares the six applications from an already
+running HunterSuite.
+
 ## Downloading and preparing the applications
 
 To download applications from the panel, install **Git**, keep it available on your `PATH`, and use an Internet connection. Each application is downloaded from its public repository:

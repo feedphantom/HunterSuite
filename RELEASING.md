@@ -42,6 +42,9 @@ the pull request that introduced it.
    `tag_published: true`) to this version and re-run its end-to-end demo
    before announcing the combination as tested. Until that flip, the
    installer honestly falls back to the default branch with a warning.
+   Keep the pinned combination embedded in `install.py` (the single-file
+   bootstrap installer) in sync with `suite_versions.json` in the same
+   change; `tests/test_bootstrap_installer.py` guards it.
 
 ## Shared code
 
