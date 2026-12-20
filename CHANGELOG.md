@@ -7,6 +7,13 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation landing page (`docs/index.html`) now shows the
+  current released versions (InfoHunter/APTHunter/ReverseHunter/
+  HunterSuite v0.3.0; Detection/Watch/CaseHunter v1.2.0) with
+  release links to match, instead of the previous v0.2.0/v1.1.0.
+
 ### Added
 
 - Global-search coverage and pruning for the tanda-3 namespaces:
