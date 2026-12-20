@@ -16,6 +16,27 @@ See `RELEASING.md` for how a release is cut.
 
 ### Added
 
+- `install.py`: single-file, stdlib-only bootstrap installer for a clean
+  machine (Python 3.11+ and Git only). It clones all seven tools at the
+  tags pinned in `suite_versions.json` (HunterSuite at `suite_version`,
+  the six applications at their pins; never the default branch, and an
+  unpublished pin is a reported conflict, not a fallback), creates one
+  `.venv` per tool, installs `requirements.txt` plus the optional
+  OSINT/PDF extras when present, leaves a `hunter`/`hunter.cmd` launcher
+  in the destination folder and verifies offline (`VERSION` vs pin per
+  tool, `hunter estado --json` smoke test, `hunter update` when the
+  pinned HunterSuite provides it — v0.3.0 predates it, so the pin check
+  is the equivalent there). `--dry-run` prints the plan and writes
+  nothing; `--dest`, `--only`, `--python`, `--manifest` and
+  `--skip-verify` cover the usual variations. No sudo and nothing
+  outside `--dest`: dirty, version-mismatched or foreign checkouts are
+  reported as conflicts and left untouched, re-runs reuse ready tools
+  and only re-run pip when requirement files changed. Downloaded alone
+  it uses the pinned combination embedded in the script (kept in sync
+  with `suite_versions.json` by a test); from a checkout it reads the
+  manifest beside it. This complements the panel installer, which
+  prepares the six applications from an already running HunterSuite.
+
 - `hunter update` (alias `actualizar`): installed vs pinned versions
   for the six tools, HunterSuite itself and the `hunter-shared` SHA
   pin, reading local files only by default. `--check` is the
