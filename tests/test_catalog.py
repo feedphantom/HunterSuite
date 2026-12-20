@@ -192,6 +192,32 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(result['InfoHunter']['status'], 'ok')
         self.assertEqual(len(bridge.search_index('surviving-fixture.pdf', ['InfoHunter'])), 1)
 
+    def test_prune_only_removes_refresh_namespace_rows(self):
+        reports = app_root('InfoHunter') / 'reports'
+        reports.mkdir(parents=True)
+        (reports / 'kept.pdf').write_bytes(b'%PDF-1.4\\n%%EOF')
+        catalog._info()
+        # A dashboard finding indexed through another route and a
+        # report whose PDF has since been deleted.
+        bridge.index_bundle(make_bundle('InfoHunter', [
+            finding('dashboard-1', 'Dashboard finding kept by prune'),
+            finding('report:deleted.pdf', 'deleted.pdf')]))
+        result = {row['app']: row for row in catalog.prune_index()}
+        self.assertEqual(result['InfoHunter']['status'], 'ok')
+        self.assertEqual(result['InfoHunter']['removed'], 1)
+        self.assertEqual(result['CaseHunter']['status'], 'skipped')
+        self.assertEqual(result['DetectionHunter']['status'], 'skipped')
+        ids = {row['id'] for row in bridge.search_index('', ['InfoHunter'])}
+        self.assertEqual(ids, {'report:kept.pdf', 'dashboard-1'})
+
+    def test_prune_skips_missing_source_instead_of_wiping(self):
+        bridge.index_bundle(make_bundle('InfoHunter', [
+            finding('report:only.pdf', 'only.pdf')]))
+        result = {row['app']: row for row in catalog.prune_index('InfoHunter')}
+        self.assertEqual(result['InfoHunter']['status'], 'skipped')
+        self.assertEqual(
+            len(bridge.search_index('', ['InfoHunter'])), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

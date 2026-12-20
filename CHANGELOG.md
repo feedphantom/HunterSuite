@@ -7,6 +7,24 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Added
+
+- Global search UI/CLI on the hunter-shared v0.3.0 FTS5 engine:
+  facet pickers with counts (producer, severity, kind, entity type,
+  case), date range, real total with pagination, highlighted
+  snippets (HTML-escaped, only `<mark>` survives), a by-entity view
+  grouping results by normalized entity across tools/cases, local
+  saved searches (`saved_searches.json` in the suite data dir) and
+  shareable query-param links. CLI: `hunter buscar` gains
+  `--severidad/--tipo/--kind/--caso/--desde/--hasta/--entidad`,
+  `--facetas` and `--offset` (existing `--producer/--limit/--json`
+  unchanged); new `hunter indice refrescar|estado|podar`, where
+  pruning only removes refresh-owned namespace rows
+  (`attack-group:`/`report:`/`watchhunter:`) whose source is gone
+  and skips producers whose source is missing or capped.
+  `hunter_bridge` re-exports `search_count`, `search_facets` and
+  `prune_search_items`.
+
 ### Changed
 
 - `hunter-shared` pin bumped to v0.3.0 (full commit SHA): FTS5 search

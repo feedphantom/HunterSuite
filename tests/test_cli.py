@@ -9,6 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+import hunter_bridge as bridge
 from hunter_common import make_bundle
 from huntersuite import cli
 from huntersuite.versions import pinned
@@ -128,6 +129,74 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("aún no existe", out)
         self.assertFalse((self.data / "exchange.sqlite3").exists())
+
+    def seed_index(self):
+        bridge.upsert_cases([{"id": "c1", "title": "Caso sintético",
+                              "status": "open"}])
+        entities = [{"type": "domain", "value": "gateway.example.test",
+                     "label": "target"}]
+        for identifier, severity, observed in (
+                ("f-high", "high", "2026-02-01T10:00:00+00:00"),
+                ("f-low", "low", "2026-01-01T10:00:00+00:00")):
+            bridge.index_bundle(make_bundle("WatchHunter", [{
+                "id": identifier, "title": f"Gateway {severity}",
+                "summary": "Synthetic gateway observation",
+                "source": "fixture", "observed_at": observed,
+                "entity_values": ["gateway.example.test"],
+                "severity": severity, "kind": "alert",
+                "evidence": {"synthetic": True}}], entities),
+                case_id="c1", case_label="Caso sintético")
+
+    def test_buscar_filters_total_and_plain_snippet(self):
+        self.seed_index()
+        code, out, _ = run(["buscar", "gateway", "--severidad", "high"])
+        self.assertEqual(code, 0)
+        self.assertIn("Gateway high", out)
+        self.assertNotIn("Gateway low", out)
+        self.assertIn("Mostrando 1 de 1", out)
+        self.assertNotIn("<mark>", out)
+        code, out, _ = run(["buscar", "gateway", "--tipo", "domain",
+                            "--desde", "2026-01-15", "--hasta",
+                            "2026-02-15", "--caso", "Caso sintético",
+                            "--json"])
+        self.assertEqual(code, 0)
+        hits = json.loads(out)
+        self.assertEqual([hit["id"] for hit in hits], ["f-high"])
+        code, out, _ = run(["buscar", "--entidad",
+                            "gateway[.]example[.]test",
+                            "--limit", "1", "--offset", "1"])
+        self.assertEqual(code, 0)
+        self.assertIn("Mostrando 1 de 2", out)
+        code, out, _ = run(["buscar", "gateway", "--facetas"])
+        self.assertEqual(code, 0)
+        facets = json.loads(out)
+        self.assertEqual(facets["total"], 2)
+        self.assertEqual(facets["severities"], {"high": 1, "low": 1})
+        code, _, err = run(["buscar", "gateway", "--desde", "ayer"])
+        self.assertEqual(code, 2)
+        self.assertIn("YYYY-MM-DD", err)
+
+    def test_indice_estado_refrescar_podar(self):
+        code, out, _ = run(["indice", "estado"])
+        self.assertEqual(code, 0)
+        self.assertIn("aún no existe", out)
+        self.assertFalse((self.data / "exchange.sqlite3").exists())
+        self.seed_index()
+        code, out, _ = run(["indice", "estado", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["total"], 2)
+        code, out, _ = run(["indice", "refrescar", "--json"])
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertTrue(all(row["status"] == "ok" for row in report))
+        code, out, _ = run(["indice", "podar", "--json"])
+        self.assertEqual(code, 0)
+        by_app = {row["app"]: row for row in json.loads(out)}
+        # No InfoHunter reports folder here: prune skips, never wipes.
+        self.assertEqual(by_app["InfoHunter"]["status"], "skipped")
+        self.assertEqual(by_app["CaseHunter"]["status"], "skipped")
+        code, out, _ = run(["buscar", "gateway"])
+        self.assertIn("Mostrando 2 de 2", out)
 
     def test_no_command_shows_help(self):
         code, out, _ = run([])

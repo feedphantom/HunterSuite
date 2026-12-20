@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import ipaddress
+import json
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
@@ -12,15 +13,32 @@ import streamlit as st
 from hunter_bridge import (
     deliveries,
     index_stats,
+    list_cases,
     mark_delivery,
     remove_search_items,
     render_case_handoff,
+    search_count,
     search_index,
     suite_data_dir,
 )
 from hunter_common import make_bundle, render_brand_footer, setup_page, t
 from huntersuite import backups, catalog, health, installer, manager
 from huntersuite.config import APPS, app_root, backup_targets
+from huntersuite.search_tools import (
+    SEVERITY_ORDER,
+    clean_params,
+    delete_saved_search,
+    empty_params,
+    escape_snippet,
+    facet_counts,
+    facet_options,
+    group_by_entity,
+    load_saved_searches,
+    params_from_query,
+    params_to_query,
+    save_search,
+    search_kwargs,
+)
 from ui_states import (
     PRIMARY_SHORTCUT,
     empty_state,
@@ -134,60 +152,312 @@ def control():
             if state["port_busy"] and not state["running"]: st.warning(t("Puerto ocupado por un servicio que no responde como Streamlit.","Port occupied by a service that is not responding as Streamlit."))
 
 
+def _search_fetch(params, page, page_size):
+    """One page of results + real total; no apps selected = no search."""
+    if not params["producers"]:
+        return [], 0
+    kwargs = search_kwargs(params)
+    rows = search_index(params["query"], limit=page_size,
+                        offset=page * page_size, **kwargs)
+    return rows, search_count(params["query"], **kwargs)
+
+
+def _search_apply(params, *, sync_widgets=False):
+    """Store params and fetch the first page.
+
+    ``sync_widgets`` also writes the widget keys, so it may only run
+    before the search widgets are instantiated in this run
+    (saved-search loads and shareable links go through a pending
+    slot + rerun for exactly that reason). A form submit already
+    holds the widget values and must not touch their keys.
+    """
+    params = clean_params(params)
+    page_size = st.session_state.get("suite_search_page_size", 25)
+    rows, total = _search_fetch(params, 0, page_size)
+    st.session_state["suite_search_params"] = params
+    st.session_state["suite_search_context"] = {
+        "query": params["query"].strip(), "apps": list(params["producers"])}
+    st.session_state["search_results"] = rows
+    st.session_state["suite_search_total"] = total
+    st.session_state["suite_search_page"] = 0
+    st.session_state["suite_search_page_size_used"] = page_size
+    st.session_state.pop("suite_search_entity_cache", None)
+    if not sync_widgets:
+        return
+    st.session_state["suite_search_query"] = params["query"]
+    st.session_state["suite_search_apps"] = list(params["producers"])
+    st.session_state["suite_search_severities"] = list(params["severities"])
+    st.session_state["suite_search_kinds"] = list(params["kinds"])
+    st.session_state["suite_search_entity_types"] = list(params["entity_types"])
+    st.session_state["suite_search_case"] = params["case_id"]
+    for key, value in (("suite_search_since", params["since"]),
+                       ("suite_search_until", params["until"])):
+        try:
+            st.session_state[key] = date.fromisoformat(value) if value else None
+        except ValueError:
+            st.session_state[key] = None
+
+
+def _search_result_row(row):
+    with st.expander(f"{row['producer']} · {row['title']}"):
+        if row.get("snippet"):
+            # Snippet text is unescaped in the index; escape everything
+            # and let only the <mark> highlight through.
+            st.markdown(escape_snippet(row["snippet"]),
+                        unsafe_allow_html=True)
+        st.text(row["summary"])
+        meta = [row.get("severity", "info"), row.get("kind", ""),
+                row["source"], row["observed_at"]]
+        if row.get("case_label"):
+            meta.append(t("caso: ", "case: ") + row["case_label"])
+        st.caption(" · ".join(part for part in meta if part))
+        if row["entity_values"]:
+            st.write(row["entity_values"])
+        if row["source_url"]:
+            st.link_button(t("Fuente ↗", "Source ↗"), row["source_url"])
+        if row["case_id"]:
+            st.link_button(t("Abrir expediente ↗", "Open case ↗"),
+                           "http://127.0.0.1:8512/?"
+                           + urlencode({"case_id": row["case_id"]}))
+
+
 def searching():
-    st.subheader(t("Buscador de la suite","Suite search"))
-    st.caption(t("Busca en resultados ya guardados por las aplicaciones seleccionadas y sus expedientes. La búsqueda y la actualización del índice consultan datos locales; para una IP pública puedes abrir su consulta de reputación en InfoHunter. ReverseHunter no guarda datos propios: su índice se reconstruye desde los bundles enviados a expedientes, no desde las muestras.",
-                 "Search results already saved by the selected applications and their cases. Search and index refresh use local data; for a public IP you can open a reputation lookup in InfoHunter. ReverseHunter stores no data of its own: its index is rebuilt from bundles sent to cases, never from samples."))
-    if st.button(t("Actualizar índice desde datos locales","Refresh index from local data")):
-        with st.spinner(t("Indexando…","Indexing…")): report=catalog.refresh_index()
-        st.dataframe(report,hide_index=True,width="stretch")
-    stats=index_stats()
-    if stats: st.dataframe(stats,hide_index=True,width="stretch")
+    st.subheader(t("Buscador de la suite", "Suite search"))
+    st.caption(t("Busca en resultados ya guardados por las aplicaciones seleccionadas y sus expedientes, con facetas, paginación y vista por entidad. La búsqueda y la actualización del índice consultan datos locales; para una IP pública puedes abrir su consulta de reputación en InfoHunter. ReverseHunter no guarda datos propios: su índice se reconstruye desde los bundles enviados a expedientes, no desde las muestras. Una coincidencia previa no establece identidad ni atribución.",
+                 "Search results already saved by the selected applications and their cases, with facets, pagination and a by-entity view. Search and index refresh use local data; for a public IP you can open a reputation lookup in InfoHunter. ReverseHunter stores no data of its own: its index is rebuilt from bundles sent to cases, never from samples. A prior match does not establish identity or attribution."))
+    # Shareable link (?q=…&sev=…) and saved-search loads apply before
+    # any search widget exists in this run.
+    pending = st.session_state.pop("suite_search_pending", None)
+    if pending is None and "suite_search_params" not in st.session_state \
+            and not st.session_state.get("suite_search_qp_done"):
+        st.session_state["suite_search_qp_done"] = True
+        pending = params_from_query(dict(st.query_params))
+    if pending is not None:
+        _search_apply(pending, sync_widgets=True)
+    if st.button(t("Actualizar índice desde datos locales", "Refresh index from local data")):
+        with st.spinner(t("Indexando…", "Indexing…")):
+            report = catalog.refresh_index()
+        st.dataframe(report, hide_index=True, width="stretch")
+    stats = index_stats()
+    if stats:
+        st.dataframe(stats, hide_index=True, width="stretch")
+    params = st.session_state.get("suite_search_params") or {
+        **empty_params(), "producers": list(APPS)}
+    try:
+        counts = facet_counts(params)
+    except (ValueError, sqlite3.Error):
+        counts = {"producers": {}, "severities": {}, "kinds": {},
+                  "entity_types": {}, "cases": {}, "total": 0}
+    case_titles = {}
+    try:
+        case_titles = {case["id"]: case["title"]
+                       for case in list_cases(include_closed=True)}
+    except (ValueError, sqlite3.Error):
+        pass
+
+    def counted(facet):
+        return lambda value: f"{value} ({counts[facet].get(value, 0)})"
+
+    for key, default in (("suite_search_query", ""),
+                         ("suite_search_apps", list(APPS)),
+                         ("suite_search_severities", []),
+                         ("suite_search_kinds", []),
+                         ("suite_search_entity_types", []),
+                         ("suite_search_case", ""),
+                         ("suite_search_since", None),
+                         ("suite_search_until", None)):
+        st.session_state.setdefault(key, default)
     with st.form("global_search"):
-        query=st.text_input(t("Dominio, IP, actor, CVE o texto","Domain, IP, actor, CVE or text"),max_chars=500,key="suite_search_query")
-        apps=st.multiselect(t("Aplicaciones","Applications"),list(APPS),default=list(APPS),key="suite_search_apps")
-        submitted=st.form_submit_button(t("Buscar","Search"),type="primary",shortcut=PRIMARY_SHORTCUT)
+        query = st.text_input(t("Dominio, IP, actor, CVE o texto", "Domain, IP, actor, CVE or text"),
+                              max_chars=500, key="suite_search_query",
+                              help=t("Términos con AND, \"frase exacta\", prefijo con *; sin acentos también encuentra.",
+                                     "Terms are ANDed, \"exact phrase\", prefix with *; accents are folded."))
+        apps = st.multiselect(t("Aplicaciones", "Applications"), list(APPS),
+                              key="suite_search_apps",
+                              format_func=counted("producers"))
+        col_a, col_b, col_c = st.columns(3)
+        severities = col_a.multiselect(
+            t("Severidad", "Severity"),
+            facet_options(counts["severities"],
+                          st.session_state["suite_search_severities"],
+                          order=SEVERITY_ORDER),
+            key="suite_search_severities", format_func=counted("severities"))
+        kinds = col_b.multiselect(
+            "Kind",
+            facet_options(counts["kinds"],
+                          st.session_state["suite_search_kinds"]),
+            key="suite_search_kinds", format_func=counted("kinds"))
+        entity_types = col_c.multiselect(
+            t("Tipo de entidad", "Entity type"),
+            facet_options(counts["entity_types"],
+                          st.session_state["suite_search_entity_types"]),
+            key="suite_search_entity_types",
+            format_func=counted("entity_types"))
+        case_options = [""] + facet_options(
+            counts["cases"],
+            [st.session_state["suite_search_case"]]
+            if st.session_state["suite_search_case"] else [])
+        case_id = st.selectbox(
+            t("Expediente", "Case"), case_options, key="suite_search_case",
+            format_func=lambda value: "Todos / All" if not value else
+            f"{case_titles.get(value, value)} ({counts['cases'].get(value, 0)})")
+        col_d, col_e = st.columns(2)
+        since = col_d.date_input(t("Desde", "From"), key="suite_search_since")
+        until = col_e.date_input(t("Hasta", "To"), key="suite_search_until")
+        submitted = st.form_submit_button(t("Buscar", "Search"), type="primary",
+                                          shortcut=PRIMARY_SHORTCUT)
     if submitted:
-        st.session_state["search_results"]=search_index(query,apps) if apps else []
-        st.session_state["suite_search_context"]={"query":query.strip(),"apps":list(apps)}
-    rows=st.session_state.get("search_results",[])
-    st.caption(t("Resultados mostrados: ","Displayed results: ")+str(len(rows))+t(" · máximo 200 por consulta"," · maximum 200 per search"))
-    context=st.session_state.get("suite_search_context")
+        _search_apply({
+            "query": query.strip(), "producers": list(apps),
+            "severities": list(severities), "kinds": list(kinds),
+            "entity_types": list(entity_types), "case_id": case_id,
+            "since": since.isoformat() if since else "",
+            "until": until.isoformat() if until else ""})
+        params = st.session_state["suite_search_params"]
+        share = params_to_query(params)
+        for key in ("q", "apps", "sev", "kind", "tipo", "caso",
+                    "desde", "hasta"):
+            if key in share:
+                st.query_params[key] = share[key]
+            elif key in st.query_params:
+                del st.query_params[key]
+    # Saved searches (local JSON in the suite data dir, no network).
+    saved = load_saved_searches()
+    col_f, col_g, col_h = st.columns([3, 1, 1])
+    chosen = col_f.selectbox(
+        t("Búsquedas guardadas", "Saved searches"),
+        [entry["name"] for entry in saved], key="suite_search_saved",
+        placeholder=t("Ninguna guardada", "None saved"))
+    if col_g.button(t("Cargar", "Load"), disabled=not saved,
+                    width="stretch"):
+        entry = next(item for item in saved if item["name"] == chosen)
+        st.session_state["suite_search_pending"] = entry["params"]
+        st.rerun()
+    if col_h.button(t("Borrar", "Delete"), disabled=not saved,
+                    width="stretch"):
+        delete_saved_search(chosen)
+        st.rerun()
+    col_i, col_j = st.columns([3, 1])
+    save_name = col_i.text_input(t("Nombre para guardar la búsqueda actual",
+                                   "Name to save the current search"),
+                                 key="suite_search_save_name", max_chars=80)
+    if col_j.button(t("Guardar", "Save"), width="stretch",
+                    disabled="suite_search_params" not in st.session_state):
+        try:
+            save_search(save_name, st.session_state["suite_search_params"])
+            st.rerun()
+        except ValueError as error:
+            problem(error)
+    share = params_to_query(params)
+    if share and "suite_search_params" in st.session_state:
+        st.caption(t("Enlace compartible (mismo panel local):",
+                     "Shareable link (same local panel):"))
+        st.code("?" + urlencode(share), language=None)
+    rows = st.session_state.get("search_results", [])
+    total = st.session_state.get("suite_search_total", 0)
+    page = st.session_state.get("suite_search_page", 0)
+    page_size = st.selectbox(t("Resultados por página", "Results per page"),
+                             [10, 25, 50], index=1,
+                             key="suite_search_page_size")
+    if "suite_search_params" in st.session_state and \
+            page_size != st.session_state.get("suite_search_page_size_used"):
+        _search_apply(params)
+        rows = st.session_state["search_results"]
+        total = st.session_state["suite_search_total"]
+        page = 0
+    pages = max(1, -(-total // page_size)) if total else 1
+    st.caption(t(f"Resultados: {total} en total · página {page + 1} de {pages} · mostrando {len(rows)}",
+                 f"Results: {total} total · page {page + 1} of {pages} · showing {len(rows)}"))
+    context = st.session_state.get("suite_search_context")
     if context:
         if not context["apps"]:
-            st.warning(t("Selecciona al menos una aplicación para buscar en el índice local.","Select at least one application to search the local index."))
+            st.warning(t("Selecciona al menos una aplicación para buscar en el índice local.", "Select at least one application to search the local index."))
         elif not rows:
-            empty_state(t("No hay coincidencias guardadas en las aplicaciones seleccionadas. Este resultado no determina si una IP es maliciosa o segura.","No saved matches in the selected applications. This result does not determine whether an IP is malicious or safe."),filtered=True)
+            empty_state(t("No hay coincidencias guardadas en las aplicaciones seleccionadas. Este resultado no determina si una IP es maliciosa o segura.", "No saved matches in the selected applications. This result does not determine whether an IP is malicious or safe."), filtered=True)
         try:
-            address=ipaddress.ip_address(context["query"])
+            address = ipaddress.ip_address(context["query"])
         except ValueError:
-            address=None
+            address = None
         if address is not None and address.is_global and not address.is_multicast and '%' not in context["query"]:
-            url=f"http://127.0.0.1:{APPS['InfoHunter']}/?"+urlencode({"section":"ip-reputation","ip":str(address),"lang":st.session_state.get("ui_language","es")})
-            st.link_button(t("Consultar reputación de esta IP en InfoHunter ↗","Check this IP in InfoHunter ↗"),url)
-            st.caption(t("IP de la última búsqueda: {ip}. El enlace abre InfoHunter con esa IP rellenada. Elige AbuseIPDB o RIPEstat y pulsa Consultar allí. Si la app está detenida, iníciala desde Aplicaciones.","Last searched IP: {ip}. The link opens InfoHunter with that IP prefilled. Choose AbuseIPDB or RIPEstat and click Query there. If the app is stopped, start it from Applications.").format(ip=str(address)))
-    for _number,row in enumerate(rows):
-        with st.expander(f"{row['producer']} · {row['title']}"):
-            st.text(row["summary"])
-            st.caption(row["source"]+" · "+row["observed_at"])
-            if row["entity_values"]: st.write(row["entity_values"])
-            if row["source_url"]: st.link_button(t("Fuente ↗","Source ↗"),row["source_url"])
-            if row["case_id"]:
-                st.link_button(t("Abrir expediente ↗","Open case ↗"),"http://127.0.0.1:8512/?"+urlencode({"case_id":row["case_id"]}))
-    if rows:
-        grouped={}
+            url = f"http://127.0.0.1:{APPS['InfoHunter']}/?" + urlencode({"section": "ip-reputation", "ip": str(address), "lang": st.session_state.get("ui_language", "es")})
+            st.link_button(t("Consultar reputación de esta IP en InfoHunter ↗", "Check this IP in InfoHunter ↗"), url)
+            st.caption(t("IP de la última búsqueda: {ip}. El enlace abre InfoHunter con esa IP rellenada. Elige AbuseIPDB o RIPEstat y pulsa Consultar allí. Si la app está detenida, iníciala desde Aplicaciones.", "Last searched IP: {ip}. The link opens InfoHunter with that IP prefilled. Choose AbuseIPDB or RIPEstat and click Query there. If the app is stopped, start it from Applications.").format(ip=str(address)))
+    view = st.radio(t("Vista", "View"),
+                    ["results", "entities"], horizontal=True,
+                    key="suite_search_view",
+                    format_func=lambda value: "Resultados / Results"
+                    if value == "results" else "Por entidad / By entity")
+    if view == "entities" and rows:
+        signature = json.dumps(params, sort_keys=True)
+        cache = st.session_state.get("suite_search_entity_cache") or {}
+        if cache.get("signature") != signature:
+            entity_rows = search_index(params["query"], limit=1000,
+                                       **search_kwargs(params)) \
+                if params["producers"] else []
+            cache = {"signature": signature, "rows": entity_rows}
+            st.session_state["suite_search_entity_cache"] = cache
+        groups = group_by_entity(cache["rows"])
+        st.caption(t(f"{len(groups)} entidad(es) en {len(cache['rows'])} resultado(s) (máx. 1000). Que una entidad aparezca en varias herramientas es una pista a revisar, no una atribución.",
+                     f"{len(groups)} entit(ies) across {len(cache['rows'])} result(s) (max 1000). An entity appearing in several tools is a lead to review, not attribution."))
+        for group in groups:
+            label = (f"{group['entity']} · "
+                     f"{', '.join(group['producers'])} · "
+                     f"{group['count']} resultado(s)")
+            with st.expander(label):
+                if group["types"]:
+                    st.caption(t("Tipo: ", "Type: ")
+                               + ", ".join(group["types"]))
+                if group["cases"]:
+                    st.caption(t("Expedientes: ", "Cases: ") + ", ".join(
+                        case["label"] for case in group["cases"]))
+                for row in group["rows"]:
+                    st.write(f"[{row['producer']}] {row['title']}"
+                             + (f" · {row['case_label']}"
+                                if row.get("case_label") else ""))
+    else:
         for row in rows:
-            group=grouped.setdefault(row["producer"],{"findings":{},"entities":{}})
-            group["findings"][row["id"]]=row["finding"]
-            for entity in row.get("entities",[]): group["entities"][(entity["type"],entity["value"])]=entity
-        for producer,items in grouped.items():
-            render_case_handoff(make_bundle(producer,list(items["findings"].values()),list(items["entities"].values())),key="search_handoff_"+producer,language=st.session_state.get("ui_language","es"))
-    with st.expander(t("Mantenimiento del índice","Index maintenance")):
-        producer=st.selectbox(t("Vaciar índice de aplicación","Clear application index"),list(APPS))
-        agreed=st.checkbox(t("Confirmo vaciar solo el índice; conservar los datos originales","Clear the index only; keep source data"))
-        if st.button(t("Vaciar índice","Clear index"),disabled=not agreed):
-            remove_search_items(producer); st.session_state.pop("search_results",None); st.rerun()
-
+            _search_result_row(row)
+    col_k, col_l = st.columns(2)
+    if col_k.button(t("← Anterior", "← Previous"), disabled=page <= 0,
+                    width="stretch"):
+        new_page = page - 1
+        fetched, total = _search_fetch(params, new_page, page_size)
+        st.session_state.update(search_results=fetched,
+                                suite_search_total=total,
+                                suite_search_page=new_page)
+        st.rerun()
+    if col_l.button(t("Siguiente →", "Next →"),
+                    disabled=page + 1 >= pages, width="stretch"):
+        new_page = page + 1
+        fetched, total = _search_fetch(params, new_page, page_size)
+        st.session_state.update(search_results=fetched,
+                                suite_search_total=total,
+                                suite_search_page=new_page)
+        st.rerun()
+    if rows:
+        grouped = {}
+        for row in rows:
+            group = grouped.setdefault(row["producer"],
+                                       {"findings": {}, "entities": {}})
+            group["findings"][row["id"]] = row["finding"]
+            for entity in row.get("entities", []):
+                group["entities"][(entity["type"], entity["value"])] = entity
+        for producer, items in grouped.items():
+            render_case_handoff(make_bundle(producer, list(items["findings"].values()), list(items["entities"].values())), key="search_handoff_" + producer, language=st.session_state.get("ui_language", "es"))
+    with st.expander(t("Mantenimiento del índice", "Index maintenance")):
+        if st.button(t("Podar filas cuyo origen ya no existe", "Prune rows whose source is gone")):
+            with st.spinner(t("Podando…", "Pruning…")):
+                report = catalog.prune_index()
+            st.dataframe(report, hide_index=True, width="stretch")
+        st.caption(t("La poda solo retira filas del namespace que crea el refresco (grupos ATT&CK, informes PDF, alertas); los hallazgos indexados por otras vías se conservan.",
+                     "Pruning only removes rows in the namespace the refresh creates (ATT&CK groups, PDF reports, alerts); findings indexed through other routes are kept."))
+        producer = st.selectbox(t("Vaciar índice de aplicación", "Clear application index"), list(APPS))
+        agreed = st.checkbox(t("Confirmo vaciar solo el índice; conservar los datos originales", "Clear the index only; keep source data"))
+        if st.button(t("Vaciar índice", "Clear index"), disabled=not agreed):
+            remove_search_items(producer)
+            st.session_state.pop("search_results", None)
+            st.session_state.pop("suite_search_params", None)
+            st.rerun()
 
 def watching():
     st.subheader(t("Vigilancia de WatchHunter","WatchHunter collection"))
@@ -352,6 +622,8 @@ def main():
     render_ui_preferences()
     views={"control":t("Aplicaciones","Applications"),"health":t("Salud","Health"),"search":t("Buscador global","Global search"),"watch":t("Vigilancia","Monitoring"),
            "exchange":t("Envíos","Deliveries"),"backups":t("Copias","Backups"),"sources":t("Fuentes","Sources")}
+    if "hub_view" not in st.session_state and params_from_query(dict(st.query_params)):
+        st.session_state["hub_view"]="search"
     view=st.sidebar.radio(t("Sección","Section"),list(views),format_func=views.get,key="hub_view")
     try: {"control":control,"health":suite_health_view,"search":searching,"watch":watching,"exchange":exchanging,"backups":copying,"sources":sources}[view]()
     except (ValueError,OSError,sqlite3.Error) as error: problem(error)

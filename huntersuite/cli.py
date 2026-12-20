@@ -3,7 +3,9 @@
 One entry point for scripting the suite without opening the panel:
 
     hunter estado [--json]
-    hunter buscar <texto> [--json]
+    hunter buscar <texto> [--severidad S] [--tipo T] [--caso ID]
+                          [--desde F] [--hasta F] [--entidad E] [--json]
+    hunter indice refrescar|estado|podar [--json]
     hunter analizar info|apt|watch [args de su CLI...]
     hunter analizar detection <log> [--indicators FILE] [--salida bundle.json]
     hunter analizar reverse <fichero> [--salida bundle.json]
@@ -41,13 +43,22 @@ import sqlite3
 import subprocess
 import sys
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
-from hunter_bridge import search_index, suite_data_dir
+from hunter_bridge import (
+    index_stats,
+    list_cases,
+    search_count,
+    search_facets,
+    search_index,
+    suite_data_dir,
+)
 from hunter_common import load_bundle, make_bundle
 
-from . import reports
+from . import catalog, reports
 from .config import APPS, app_root, apps_root, data_root, interpreter
+from .search_tools import filter_by_entity, plain_snippet
 from .versions import ManifestError, load_manifest, read_installed_version
 
 SUITE_ROOT = Path(__file__).resolve().parents[1]
@@ -265,13 +276,70 @@ def _cmd_estado(args) -> int:
     return 0
 
 
+def _split_values(values: list[str] | None) -> list[str] | None:
+    """Repeatable/comma-separated filter values, or None when empty."""
+    parts = [part.strip() for value in values or []
+             for part in value.split(",") if part.strip()]
+    return parts or None
+
+
+def _check_date(value: str | None, flag: str) -> str | None:
+    if value is None:
+        return None
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        raise CliError(f"{flag} espera una fecha YYYY-MM-DD: {value!r}") \
+            from None
+    return value
+
+
+def _resolve_case(value: str | None) -> str | None:
+    """Case id as given, or the unique case whose title matches."""
+    if not value:
+        return None
+    cases = list_cases(include_closed=True)
+    if any(case["id"] == value for case in cases):
+        return value
+    matches = [case["id"] for case in cases
+               if case["title"].casefold() == value.casefold()]
+    return matches[0] if len(matches) == 1 else value
+
+
 def _cmd_buscar(args) -> int:
     if not (suite_data_dir() / "exchange.sqlite3").is_file():
         print("El índice compartido aún no existe; abre las herramientas "
-              "o refresca el índice desde el panel.")
+              "o refresca el índice desde el panel "
+              "(`hunter indice refrescar`).")
         return 0
+    if args.limit < 1 or args.offset < 0:
+        raise CliError("--limit debe ser >= 1 y --offset >= 0.")
     producers = [ALIASES[args.producer.casefold()]] if args.producer else None
-    hits = search_index(args.query, producers=producers, limit=args.limit)
+    filters = {
+        "producers": producers,
+        "severities": _split_values(args.severidad),
+        "kinds": _split_values(args.kind),
+        "entity_types": _split_values(args.tipo),
+        "case_id": _resolve_case(args.caso),
+        "since": _check_date(args.desde, "--desde"),
+        "until": _check_date(args.hasta, "--hasta"),
+    }
+    query = args.query or (args.entidad or "")
+    if args.facetas:
+        facets = search_facets(query, **filters)
+        print(json.dumps(facets, ensure_ascii=False, indent=2))
+        return 0
+    if args.entidad:
+        # Exact normalized-entity match is a post-filter over the
+        # ranked rows (bounded like the index itself), then paginate.
+        rows = filter_by_entity(
+            search_index(query, limit=1000, **filters), args.entidad)
+        total = len(rows)
+        hits = rows[args.offset:args.offset + args.limit]
+    else:
+        total = search_count(query, **filters)
+        hits = search_index(query, limit=args.limit, offset=args.offset,
+                            **filters)
     if args.json:
         print(json.dumps(hits, ensure_ascii=False, indent=2, default=str))
         return 0
@@ -279,8 +347,55 @@ def _cmd_buscar(args) -> int:
         print(f"[{hit['producer']}] {hit['title']} "
               f"({hit.get('severity', 'info')})"
               + (f" · caso: {hit['case_label']}" if hit.get("case_label") else ""))
-    print(f"{len(hits)} resultado(s). Una coincidencia previa no establece "
-          "identidad ni atribución.")
+        snippet = plain_snippet(hit.get("snippet"))
+        if snippet:
+            print(f"    {snippet}")
+    print(f"Mostrando {len(hits)} de {total} resultado(s)"
+          + (f" (offset {args.offset})" if args.offset else "")
+          + ". Una coincidencia previa no establece identidad ni "
+            "atribución.")
+    return 0
+
+
+def _cmd_indice(args) -> int:
+    exchange = suite_data_dir() / "exchange.sqlite3"
+    if args.accion == "refrescar":
+        report = catalog.refresh_index()
+        if args.podar:
+            report = report + catalog.prune_index()
+    elif not exchange.is_file():
+        # estado/podar never create the exchange database.
+        print("El índice compartido aún no existe; créalo con "
+              "`hunter indice refrescar`.")
+        return 0
+    elif args.accion == "estado":
+        stats = index_stats()
+        if args.json:
+            print(json.dumps({"data_dir": str(suite_data_dir()),
+                              "records": stats,
+                              "total": sum(row["records"] for row in stats)},
+                             ensure_ascii=False, indent=2))
+            return 0
+        for row in stats:
+            print(f"  {row['producer']:<16} {row['records']} registro(s) · "
+                  f"actualizado {row['updated_at']}")
+        print(f"Total: {sum(row['records'] for row in stats)} registro(s) "
+              f"en {exchange}")
+        return 0
+    else:  # podar
+        producer = ALIASES[args.producer.casefold()] if args.producer else None
+        report = catalog.prune_index(producer)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    for row in report:
+        if "records" in row:
+            line = f"  {row['app']:<16} {row['records']} registro(s)"
+        else:
+            line = f"  {row['app']:<16} {row['removed']} podado(s)"
+        if row["status"] != "ok":
+            line += f" · {row['status']}: {row.get('detail', '')}"
+        print(line)
     return 0
 
 
@@ -401,10 +516,38 @@ def build_parser() -> argparse.ArgumentParser:
 
     buscar = sub.add_parser("buscar", aliases=["search"],
                             help="Buscar en el índice compartido local")
-    buscar.add_argument("query")
+    buscar.add_argument("query", nargs="?", default="",
+                        help="Texto (términos AND, \"frase\", prefijo*)")
     buscar.add_argument("--producer", choices=sorted(ALIASES))
+    buscar.add_argument("--severidad", action="append", metavar="S",
+                        help="Severidad (repetible o separada por comas)")
+    buscar.add_argument("--tipo", action="append", metavar="T",
+                        help="Tipo de entidad: domain, ip, cve… (repetible)")
+    buscar.add_argument("--kind", action="append", metavar="K",
+                        help="Kind del hallazgo (repetible)")
+    buscar.add_argument("--caso", metavar="ID",
+                        help="Id de expediente (o título exacto único)")
+    buscar.add_argument("--desde", metavar="YYYY-MM-DD")
+    buscar.add_argument("--hasta", metavar="YYYY-MM-DD")
+    buscar.add_argument("--entidad", metavar="E",
+                        help="Solo filas con esta entidad exacta "
+                             "(normalizada; acepta forma defanged)")
+    buscar.add_argument("--facetas", action="store_true",
+                        help="Conteos por faceta en JSON, sin resultados")
     buscar.add_argument("--limit", type=int, default=50)
+    buscar.add_argument("--offset", type=int, default=0)
     buscar.add_argument("--json", action="store_true")
+
+    indice = sub.add_parser("indice", aliases=["index"],
+                            help="Refrescar, ver o podar el índice local")
+    indice.add_argument("accion",
+                        choices=["refrescar", "estado", "podar",
+                                 "refresh", "status", "prune"])
+    indice.add_argument("--producer", choices=sorted(ALIASES),
+                        help="Con `podar`: solo esta herramienta")
+    indice.add_argument("--podar", action="store_true",
+                        help="Con `refrescar`: podar después de refrescar")
+    indice.add_argument("--json", action="store_true")
 
     analizar = sub.add_parser(
         "analizar", aliases=["analyze"],
@@ -452,6 +595,10 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_estado(args)
         if args.command in ("buscar", "search"):
             return _cmd_buscar(args)
+        if args.command in ("indice", "index"):
+            args.accion = {"refresh": "refrescar", "status": "estado",
+                           "prune": "podar"}.get(args.accion, args.accion)
+            return _cmd_indice(args)
         if args.command in ("analizar", "analyze"):
             # argparse.REMAINDER swallows options after the tool name, so
             # accept --dry-run there too (but not after a literal --,

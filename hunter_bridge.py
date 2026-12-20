@@ -14,8 +14,11 @@ from hunter_shared.bridge import (  # noqa: F401
     mark_delivery,
     normalize_entity,
     pending_deliveries,
+    prune_search_items,
     queue_bundle,
     remove_search_items,
+    search_count,
+    search_facets,
     search_index,
     suite_data_dir,
     upsert_cases,
@@ -25,6 +28,7 @@ from hunter_shared.ui import render_case_handoff, render_prior_mentions  # noqa:
 __all__ = [
     "suite_data_dir", "connect", "upsert_cases", "list_cases", "queue_bundle",
     "pending_deliveries", "mark_delivery", "deliveries", "index_bundle",
-    "search_index", "normalize_entity", "find_prior_mentions", "index_stats",
+    "search_index", "search_count", "search_facets", "prune_search_items",
+    "normalize_entity", "find_prior_mentions", "index_stats",
     "remove_search_items", "render_prior_mentions", "render_case_handoff",
 ]

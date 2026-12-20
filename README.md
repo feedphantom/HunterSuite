@@ -25,8 +25,9 @@ On macOS/Linux, start it with `bash run.sh` (equivalent of `run.ps1` on Windows;
 
 ## Command line
 
-`python hunter.py estado|buscar|analizar|exportar ...` scripts the
-suite without the panel (status as JSON, per-tool analysis reusing
+`python hunter.py estado|buscar|indice|analizar|exportar ...` scripts
+the suite without the panel (status as JSON, faceted global search
+with filters and index refresh/prune, per-tool analysis reusing
 each tool's CLI, TLP-marked HTML/Markdown/CSV exports). See
 [`docs/cli.md`](docs/cli.md).
 
