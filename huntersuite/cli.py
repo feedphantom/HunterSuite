@@ -390,11 +390,27 @@ def _cmd_indice(args) -> int:
         return 0
     for row in report:
         if "records" in row:
-            line = f"  {row['app']:<16} {row['records']} registro(s)"
+            line = f"  {row['app']:<16} {row['records']} indexado(s)"
+            detail = row.get("detail")
+            if isinstance(detail, dict) and detail:
+                line += " (" + ", ".join(
+                    f"{label}: {count}"
+                    for label, count in detail.items()) + ")"
         else:
             line = f"  {row['app']:<16} {row['removed']} podado(s)"
+            namespaces = row.get("namespaces") or {}
+            if namespaces:
+                line += " (" + ", ".join(
+                    f"{label}: -{counts['removed']}/"
+                    f"={counts['kept']}"
+                    for label, counts in namespaces.items()) + ")"
         if row["status"] != "ok":
-            line += f" · {row['status']}: {row.get('detail', '')}"
+            skipped = "; ".join(row.get("skipped") or [])
+            detail = row.get("detail")
+            reason = skipped or (detail if isinstance(detail, str)
+                                 else "")
+            line += f" · {row['status']}" + (f": {reason}" if reason
+                                             else "")
         print(line)
     return 0
 

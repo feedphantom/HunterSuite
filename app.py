@@ -223,8 +223,8 @@ def _search_result_row(row):
 
 def searching():
     st.subheader(t("Buscador de la suite", "Suite search"))
-    st.caption(t("Busca en resultados ya guardados por las aplicaciones seleccionadas y sus expedientes, con facetas, paginación y vista por entidad. La búsqueda y la actualización del índice consultan datos locales; para una IP pública puedes abrir su consulta de reputación en InfoHunter. ReverseHunter no guarda datos propios: su índice se reconstruye desde los bundles enviados a expedientes, no desde las muestras. Una coincidencia previa no establece identidad ni atribución.",
-                 "Search results already saved by the selected applications and their cases, with facets, pagination and a by-entity view. Search and index refresh use local data; for a public IP you can open a reputation lookup in InfoHunter. ReverseHunter stores no data of its own: its index is rebuilt from bundles sent to cases, never from samples. A prior match does not establish identity or attribution."))
+    st.caption(t("Busca en resultados ya guardados por las aplicaciones seleccionadas y sus expedientes, con facetas, paginación y vista por entidad. La búsqueda y la actualización del índice consultan datos locales; para una IP pública puedes abrir su consulta de reputación en InfoHunter. ReverseHunter no guarda datos propios: su índice se reconstruye desde los bundles enviados a expedientes y de los análisis que indexaste explícitamente allí (opt-in), no desde las muestras. Una coincidencia previa no establece identidad ni atribución.",
+                 "Search results already saved by the selected applications and their cases, with facets, pagination and a by-entity view. Search and index refresh use local data; for a public IP you can open a reputation lookup in InfoHunter. ReverseHunter stores no data of its own: its index is rebuilt from bundles sent to cases and analyses you explicitly indexed there (opt-in), never from samples. A prior match does not establish identity or attribution."))
     # Shareable link (?q=…&sev=…) and saved-search loads apply before
     # any search widget exists in this run.
     pending = st.session_state.pop("suite_search_pending", None)
@@ -449,8 +449,8 @@ def searching():
             with st.spinner(t("Podando…", "Pruning…")):
                 report = catalog.prune_index()
             st.dataframe(report, hide_index=True, width="stretch")
-        st.caption(t("La poda solo retira filas del namespace que crea el refresco (grupos ATT&CK, informes PDF, alertas); los hallazgos indexados por otras vías se conservan.",
-                     "Pruning only removes rows in the namespace the refresh creates (ATT&CK groups, PDF reports, alerts); findings indexed through other routes are kept."))
+        st.caption(t("La poda solo retira filas de los namespaces que crea el refresco (grupos/técnicas/software ATT&CK, KEV cacheado, informes PDF e historial de InfoHunter, alertas) y solo cuando la fuente se pudo enumerar completa; si falta o está corrupta/con tope, ese namespace se salta. Los hallazgos indexados por otras vías (incluido el opt-in de ReverseHunter) se conservan.",
+                     "Pruning only removes rows in the namespaces the refresh creates (ATT&CK groups/techniques/software, cached KEV, PDF reports and InfoHunter history, alerts) and only when the source could be enumerated completely; a missing/corrupt/capped source skips that namespace. Findings indexed through other routes (including ReverseHunter opt-in) are kept."))
         producer = st.selectbox(t("Vaciar índice de aplicación", "Clear application index"), list(APPS))
         agreed = st.checkbox(t("Confirmo vaciar solo el índice; conservar los datos originales", "Clear the index only; keep source data"))
         if st.button(t("Vaciar índice", "Clear index"), disabled=not agreed):
