@@ -25,10 +25,12 @@ On macOS/Linux, start it with `bash run.sh` (equivalent of `run.ps1` on Windows;
 
 ## Command line
 
-`python hunter.py estado|buscar|indice|analizar|exportar ...` scripts
-the suite without the panel (status as JSON, faceted global search
-with filters and index refresh/prune, per-tool analysis reusing
-each tool's CLI, TLP-marked HTML/Markdown/CSV exports). See
+`python hunter.py estado|update|buscar|indice|analizar|exportar ...`
+scripts the suite without the panel (status as JSON, installed vs
+pinned versions with an explicit `--check` for the latest GitHub
+releases and opt-in pin refresh, faceted global search with filters
+and index refresh/prune, per-tool analysis reusing each tool's CLI,
+TLP-marked HTML/Markdown/CSV exports). See
 [`docs/cli.md`](docs/cli.md).
 
 ## Startup
@@ -70,7 +72,7 @@ Under **Applications**, the panel shows whether each tool is ready, not download
 
 Downloads install the **pinned known-good combination** in `suite_versions.json`: each application is cloned by its `v<version>` tag (the version in that repository's `VERSION` file), not by whatever its default branch holds today, and the folder is published only after checking for `app.py`, `requirements.txt` and, for a pinned clone, that its `VERSION` matches the pin. The panel shows the pinned and installed version for each tool.
 
-**Pinned combination updated 2026-12-19:** InfoHunter v0.3.0, APTHunter v0.3.0, DetectionHunter v1.2.0, WatchHunter v1.2.0, CaseHunter v1.2.0, ReverseHunter v0.3.0. All seven releases were published and verified on GitHub on 2026-12-20, so every entry in `suite_versions.json` records `tag_published: true`. A failed pinned clone is an error, never a silent fallback to the default branch. Existing folders are preserved either way: the panel does not run `git pull`, upgrade, or replace their files, and a pre-existing checkout's provenance is shown as unverified rather than assumed pinned. A folder with an application's name but without its expected structure is reported as a conflict. Applications are stored alongside HunterSuite or under the root specified by `HUNTER_SUITE_APPS_ROOT`.
+**Pinned combination updated 2026-12-19:** InfoHunter v0.3.0, APTHunter v0.3.0, DetectionHunter v1.2.0, WatchHunter v1.2.0, CaseHunter v1.2.0, ReverseHunter v0.3.0. All seven releases were published and verified on GitHub on 2026-12-20, so every entry in `suite_versions.json` records `tag_published: true`. A failed pinned clone is an error, never a silent fallback to the default branch. Existing folders are preserved either way: the panel does not run `git pull`, upgrade, or replace their files (`hunter update` reports installed vs pinned vs latest published versions and prints the exact by-hand commands; it never downloads or installs, and only `--check --write-pins` refreshes `suite_versions.json` to verified release tags), and a pre-existing checkout's provenance is shown as unverified rather than assumed pinned. A folder with an application's name but without its expected structure is reported as a conflict. Applications are stored alongside HunterSuite or under the root specified by `HUNTER_SUITE_APPS_ROOT`.
 
 Each new environment is created in `.venv` using the Python version running HunterSuite, and installs only that application’s `requirements.txt`. For InfoHunter to also install theHarvester, start HunterSuite with **Python 3.14**. API keys are configured later in the relevant application. Existing environments are reused; an installation interrupted by the installer is marked so it can be retried. Installation logs are in HunterSuite’s `data/logs/install-<application>.log`.
 

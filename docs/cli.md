@@ -19,6 +19,49 @@ por productor en el índice compartido y entregas pendientes, leídos
 en solo lectura: si el índice no existe, lo dice y no lo crea.
 `--json` para automatización.
 
+### `update` (alias `actualizar`)
+
+Compara la versión instalada de cada herramienta (su `VERSION`)
+frente a la fijada en `suite_versions.json`, más HunterSuite frente
+a `suite_version` y el pin por SHA de `hunter-shared` leído de
+`requirements.txt`. **Sin red por defecto**: solo ficheros locales.
+Estados por herramienta: al día, desactualizada (instalada por
+debajo del pin), no descargada, por encima del pin (deriva a revisar
+a mano; nunca se degrada) o versión desconocida.
+
+```shell
+python hunter.py update
+python hunter.py update --check
+python hunter.py update --check --write-pins --dry-run
+python hunter.py update --check --write-pins
+```
+
+`--check` es la única red del comando: consulta la última release
+estable (`vMAJOR.MINOR.PATCH`, ni draft ni prerelease) de cada repo
+`feedphantom/*` en la API de GitHub y reporta si algún pin se ha
+quedado atrás; un fallo de consulta se reporta como error, nunca
+como «al día». `--write-pins` (exige `--check`; `--dry-run` muestra
+sin escribir) refresca `suite_versions.json` a esos tags ya
+verificados —solo subidas, nunca degradaciones, y nada si alguna
+consulta falló—, dejando una nota con la fecha en el propio
+manifiesto. Tras refrescar pins hay que actualizar la tabla del
+README y re-ejecutar la demo end-to-end antes de dar la combinación
+por probada (ver `RELEASING.md`).
+
+Lo que el comando **no** hace: descargar, sustituir ni actualizar
+checkouts, crear entornos o ejecutar git/pip. Las carpetas
+existentes pueden tener datos y cambios locales, así que para cada
+herramienta desactualizada o ausente imprime los comandos exactos
+para hacerlo a mano (clon por tag + venv + `pip install`, o
+`fetch`/`checkout` del tag fijado + `pip install`, comprobando
+antes que `git status --porcelain` sale vacío); una ausente también
+se puede descargar desde el panel, que instala los extras
+opcionales. El pin de `hunter-shared` solo se reporta: subirlo es
+una PR revisada. Código de salida: `0` si todo está al día con su
+pin (y, con `--check`, sin releases más nuevas ni errores de
+consulta), `1` si hay algo que actualizar o revisar, `2` uso
+incorrecto. `--json` da el informe completo, comandos incluidos.
+
 ### `buscar <texto>` (alias `search`)
 
 Busca en el índice compartido local con el motor FTS5 de
@@ -113,7 +156,8 @@ CaseHunter en solo lectura.
 ## Notas
 
 - Códigos de salida: `0` ok, `2` uso/herramienta ausente, `1` error
-  de ejecución.
+  de ejecución (en `update`, `1` también significa «hay algo que
+  actualizar o revisar»).
 - `HUNTER_SUITE_APPS_ROOT` y `HUNTER_SUITE_DIR` se respetan igual
   que en el panel.
 - HunterSuite ya fija el paquete `hunter-shared` v0.3.0 por SHA
