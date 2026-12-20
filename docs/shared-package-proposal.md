@@ -3,8 +3,8 @@
 Status: adopted (Option A) — historical record. Written 2026-12-17
 alongside the round of pull requests that unified the vendored copies
 (see "Phase 0"). The `feedphantom/hunter-shared` package now exists and
-HunterSuite pins it at v0.2.0 by full commit SHA
-`f3da90318bef125f8499b62f547b0c02551b5ea0` in `requirements.txt`,
+HunterSuite pins it at v0.3.0 by full commit SHA
+`4eccd9aa41dd5556f52fe4ef87e2fb65ab563c6e` in `requirements.txt`,
 `requirements-lock.txt` and `pyproject.toml` (guarded by
 `tests/test_hunter_shared_pin.py`); `hunter_common.py` and
 `hunter_bridge.py` are thin compatibility shims over `hunter_shared.*`
