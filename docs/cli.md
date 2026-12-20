@@ -21,9 +21,41 @@ en solo lectura: si el índice no existe, lo dice y no lo crea.
 
 ### `buscar <texto>` (alias `search`)
 
-Busca en el índice compartido local (`--producer`, `--limit`,
-`--json`). Una coincidencia previa no establece identidad ni
-atribución.
+Busca en el índice compartido local con el motor FTS5 de
+hunter-shared: términos con AND, `"frase exacta"`, prefijo con `*`,
+acentos plegados y ranking BM25 con snippet. Filtros:
+`--producer`, `--severidad`, `--tipo` (tipo de entidad: domain, ip,
+cve…), `--kind`, `--caso` (id o título exacto único), `--desde` /
+`--hasta` (`YYYY-MM-DD`, sobre la fecha observada) y `--entidad`
+(solo filas con esa entidad exacta normalizada; acepta forma
+defanged). `--severidad`/`--tipo`/`--kind` son repetibles o
+separados por comas. Paginación con `--limit`/`--offset`; la salida
+de texto muestra el total real y `--json` sigue siendo la lista de
+filas. `--facetas` imprime conteos por productor/severidad/kind/
+tipo de entidad/caso en JSON. Sin texto, lista según los filtros.
+Una coincidencia previa no establece identidad ni atribución.
+
+```shell
+python hunter.py buscar ransomware hospital --severidad high,critical
+python hunter.py buscar --entidad gateway[.]example[.]test --tipo domain
+python hunter.py buscar CVE-2024-12345 --desde 2026-01-01 --facetas
+```
+
+### `indice refrescar|estado|podar` (alias `index`)
+
+`refrescar` reindexa desde los datos locales de cada herramienta
+(igual que el botón del panel; `--podar` poda después). `estado`
+muestra registros por productor y total, sin crear la base si aún
+no existe. `podar` retira solo las filas del namespace que crea el
+refresco (grupos ATT&CK `attack-group:`, informes PDF `report:`,
+alertas `watchhunter:`) cuyo origen ya no existe; los hallazgos
+indexados por otras vías se conservan, y si la fuente falta o la
+enumeración toca su tope, ese productor se salta en vez de podar a
+ciegas. CaseHunter sincroniza sus borrados al refrescar;
+Detection/Reverse no tienen namespace propio y se reportan como
+saltados. `--producer` limita la poda a una herramienta y `--json`
+da el informe en JSON. La poda nunca toca los datos de origen,
+solo el índice compartido.
 
 ### `analizar <herramienta> ...` (alias `analyze`)
 

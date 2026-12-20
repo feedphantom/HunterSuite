@@ -90,6 +90,39 @@ class HubInterfaceTests(unittest.TestCase):
         self.navigate('exchange')
         self.assertTrue(self.app.dataframe)
 
+    def test_search_facets_entity_view_and_saved_search(self):
+        self.navigate('search')
+        self.app.text_input(key='suite_search_query').input('fixture signal')
+        self.button('Buscar').click().run()
+        self.assert_clean()
+        self.assertEqual(self.app.session_state['suite_search_total'], 1)
+        self.assertTrue(any('1 en total' in item.value
+                            for item in self.app.caption))
+        # Facet pickers carry counts.
+        severity = self.app.multiselect(key='suite_search_severities')
+        self.assertTrue(any('(1)' in option for option in severity.options))
+        self.app.radio(key='suite_search_view').set_value('entities').run()
+        self.assert_clean()
+        self.assertTrue(any('example.test' in item.label
+                            for item in self.app.expander))
+        self.app.radio(key='suite_search_view').set_value('results').run()
+        # Save, search something else, then load the saved search back.
+        self.app.text_input(key='suite_search_save_name').input('Fixture')
+        self.button('Guardar').click().run()
+        self.assert_clean()
+        saved_file = self.root / 'suite' / 'saved_searches.json'
+        self.assertTrue(saved_file.is_file())
+        self.app.text_input(key='suite_search_query').input('no-match-xyz')
+        self.button('Buscar').click().run()
+        self.assertEqual(self.app.session_state['suite_search_total'], 0)
+        self.app.selectbox(key='suite_search_saved').set_value('Fixture')
+        self.button('Cargar').click().run()
+        self.assert_clean()
+        self.assertEqual(self.app.session_state['suite_search_total'], 1)
+        self.assertEqual(
+            self.app.session_state['suite_search_params']['query'],
+            'fixture signal')
+
     def test_start_and_stop_controls_only_call_mocked_manager(self):
         self.button('Preparar e iniciar todas').click().run()
         self.assert_clean()
