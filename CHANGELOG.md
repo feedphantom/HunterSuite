@@ -7,6 +7,8 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
 ### Changed
 
 - `ui_states.py` moved into `hunter-shared` v0.2.0
