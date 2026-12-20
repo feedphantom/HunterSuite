@@ -54,14 +54,14 @@ To download applications from the panel, install **Git**, keep it available on y
 
 | Application | Pinned version | Repository | Release |
 |---|---|---|---|
-| APTHunter | 0.2.0 (`v0.2.0`, published) | https://github.com/feedphantom/APTHunter | https://github.com/feedphantom/APTHunter/releases/tag/v0.2.0 |
-| InfoHunter | 0.2.0 (`v0.2.0`, published) | https://github.com/feedphantom/InfoHunter | https://github.com/feedphantom/InfoHunter/releases/tag/v0.2.0 |
-| WatchHunter | 1.1.0 (`v1.1.0`, published) | https://github.com/feedphantom/WatchHunter | https://github.com/feedphantom/WatchHunter/releases/tag/v1.1.0 |
-| DetectionHunter | 1.1.0 (`v1.1.0`, published) | https://github.com/feedphantom/DetectionHunter | https://github.com/feedphantom/DetectionHunter/releases/tag/v1.1.0 |
-| ReverseHunter | 0.2.0 (`v0.2.0`, published) | https://github.com/feedphantom/ReverseHunter | https://github.com/feedphantom/ReverseHunter/releases/tag/v0.2.0 |
-| CaseHunter | 1.1.0 (`v1.1.0`, published) | https://github.com/feedphantom/CaseHunter | https://github.com/feedphantom/CaseHunter/releases/tag/v1.1.0 |
+| APTHunter | 0.3.0 (`v0.3.0`, tag pending) | https://github.com/feedphantom/APTHunter | https://github.com/feedphantom/APTHunter/releases/tag/v0.3.0 |
+| InfoHunter | 0.3.0 (`v0.3.0`, tag pending) | https://github.com/feedphantom/InfoHunter | https://github.com/feedphantom/InfoHunter/releases/tag/v0.3.0 |
+| WatchHunter | 1.2.0 (`v1.2.0`, tag pending) | https://github.com/feedphantom/WatchHunter | https://github.com/feedphantom/WatchHunter/releases/tag/v1.2.0 |
+| DetectionHunter | 1.2.0 (`v1.2.0`, tag pending) | https://github.com/feedphantom/DetectionHunter | https://github.com/feedphantom/DetectionHunter/releases/tag/v1.2.0 |
+| ReverseHunter | 0.3.0 (`v0.3.0`, tag pending) | https://github.com/feedphantom/ReverseHunter | https://github.com/feedphantom/ReverseHunter/releases/tag/v0.3.0 |
+| CaseHunter | 1.2.0 (`v1.2.0`, tag pending) | https://github.com/feedphantom/CaseHunter | https://github.com/feedphantom/CaseHunter/releases/tag/v1.2.0 |
 
-This table mirrors `suite_versions.json` (the source of truth the panel installs from); update both together. HunterSuite itself is 0.2.0: https://github.com/feedphantom/HunterSuite/releases/tag/v0.2.0
+This table mirrors `suite_versions.json` (the source of truth the panel installs from); update both together. HunterSuite itself is 0.3.0: https://github.com/feedphantom/HunterSuite/releases/tag/v0.3.0
 
 Under **Applications**, the panel shows whether each tool is ready, not downloaded, or needs an environment. **Download and launch** fetches a missing application; **Prepare and launch** creates a missing environment; **Launch** uses the environment that is already prepared. Each of these buttons first checks whether the application is open or its port is occupied.
 
@@ -69,7 +69,7 @@ Under **Applications**, the panel shows whether each tool is ready, not download
 
 Downloads install the **pinned known-good combination** in `suite_versions.json`: each application is cloned by its `v<version>` tag (the version in that repository's `VERSION` file), not by whatever its default branch holds today, and the folder is published only after checking for `app.py`, `requirements.txt` and, for a pinned clone, that its `VERSION` matches the pin. The panel shows the pinned and installed version for each tool.
 
-**Published pins:** all six pinned tags are published (InfoHunter v0.2.0, APTHunter v0.2.0, DetectionHunter v1.1.0, WatchHunter v1.1.0, CaseHunter v1.1.0, ReverseHunter v0.2.0; every entry in `suite_versions.json` says `tag_published: true`), and the end-to-end demo was re-run against this combination before the flip. A failed pinned clone is an error, never a silent fallback to the default branch. Existing folders are preserved either way: the panel does not run `git pull`, upgrade, or replace their files, and a pre-existing checkout's provenance is shown as unverified rather than assumed pinned. A folder with an application's name but without its expected structure is reported as a conflict. Applications are stored alongside HunterSuite or under the root specified by `HUNTER_SUITE_APPS_ROOT`.
+**Pinned combination updated 2026-12-19:** InfoHunter v0.3.0, APTHunter v0.3.0, DetectionHunter v1.2.0, WatchHunter v1.2.0, CaseHunter v1.2.0, ReverseHunter v0.3.0. `tag_published` stays `false` in `suite_versions.json` until each tag is created and verified on GitHub, then flips to `true` in a follow-up. A failed pinned clone is an error, never a silent fallback to the default branch. Existing folders are preserved either way: the panel does not run `git pull`, upgrade, or replace their files, and a pre-existing checkout's provenance is shown as unverified rather than assumed pinned. A folder with an application's name but without its expected structure is reported as a conflict. Applications are stored alongside HunterSuite or under the root specified by `HUNTER_SUITE_APPS_ROOT`.
 
 Each new environment is created in `.venv` using the Python version running HunterSuite, and installs only that application’s `requirements.txt`. For InfoHunter to also install theHarvester, start HunterSuite with **Python 3.14**. API keys are configured later in the relevant application. Existing environments are reused; an installation interrupted by the installer is marked so it can be retried. Installation logs are in HunterSuite’s `data/logs/install-<application>.log`.
 

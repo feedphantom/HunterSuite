@@ -11,6 +11,7 @@ from unittest import mock
 
 from hunter_common import make_bundle
 from huntersuite import cli
+from huntersuite.versions import pinned
 
 
 def run(argv):
@@ -27,8 +28,8 @@ class CliTests(unittest.TestCase):
         root = Path(self.tmp.name)
         self.apps = root / "apps"
         self.data = root / "suite-data"
-        for name, version in (("DetectionHunter", "1.1.0"),
-                              ("InfoHunter", "0.2.0")):
+        for name, version in (("DetectionHunter", pinned("DetectionHunter")["version"]),
+                              ("InfoHunter", pinned("InfoHunter")["version"])):
             tool = self.apps / name
             tool.mkdir(parents=True)
             (tool / "app.py").write_text("# synthetic\n", encoding="utf-8")
