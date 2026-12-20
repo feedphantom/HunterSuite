@@ -2,12 +2,15 @@
 
 HunterSuite installs each tool at the version pinned here, cloned by its
 ``v<version>`` tag, instead of whatever the default branch happens to hold.
-No pinned tag has been published yet: every entry records
-``tag_published: false`` and the installer falls back to the default branch
-with an explicit warning (see installer.py). The manifest is the single
-place to update when a tool publishes a release tag; RELEASING.md step 5
-requires re-running the end-to-end demo before calling a combination
-tested. Local files only: loading the manifest never touches the network.
+Every current entry records ``tag_published: true`` (the seven v0.3.0 /
+v1.2.0 releases were published and verified on 2026-12-20), so a failed
+pinned clone is an error; the default-branch fallback in installer.py only
+applies to a future pin whose tag is not published yet, and it says so out
+loud. The manifest is the single place to update when a tool publishes a
+release tag (``hunter update --check --write-pins`` refreshes it to
+verified tags); RELEASING.md step 5 requires re-running the end-to-end
+demo before calling a combination tested. Local files only: loading the
+manifest never touches the network.
 """
 from __future__ import annotations
 

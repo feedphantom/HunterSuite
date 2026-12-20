@@ -16,6 +16,23 @@ See `RELEASING.md` for how a release is cut.
 
 ### Added
 
+- `hunter update` (alias `actualizar`): installed vs pinned versions
+  for the six tools, HunterSuite itself and the `hunter-shared` SHA
+  pin, reading local files only by default. `--check` is the
+  command's only network use (latest stable GitHub release per
+  `feedphantom/*` repository; a failed check is reported as an
+  error, never as up to date), and `--check --write-pins`
+  (`--dry-run` to preview) refreshes `suite_versions.json` to those
+  verified tags only — upgrades only, nothing written on a partial
+  check, dated note appended to the manifest. The command never
+  downloads, replaces or upgrades a checkout and never runs git or
+  pip: outdated/missing tools get the exact by-hand commands
+  (clone/checkout of the pinned tag plus venv/`pip install`), the
+  `hunter-shared` pin is report-only (bumping it stays a reviewed
+  PR), and the exit code is 0 only when everything matches its pin
+  (and, with `--check`, no newer release exists), 1 when there is
+  something to update or review. `--json` carries the full report.
+
 - Global-search coverage and pruning for the tanda-3 namespaces:
   `catalog.refresh_index` now also indexes ATT&CK techniques and
   software (`attack-technique:`/`attack-software:`) and CISA KEV

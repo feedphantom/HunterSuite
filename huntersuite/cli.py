@@ -3,6 +3,7 @@
 One entry point for scripting the suite without opening the panel:
 
     hunter estado [--json]
+    hunter update [--check] [--write-pins] [--dry-run] [--json]
     hunter buscar <texto> [--severidad S] [--tipo T] [--caso ID]
                           [--desde F] [--hasta F] [--entidad E] [--json]
     hunter indice refrescar|estado|podar [--json]
@@ -15,8 +16,13 @@ One entry point for scripting the suite without opening the panel:
 
 Design rules, same as the rest of the suite: local-first (the only
 network use is whatever an explicitly delegated tool CLI does, e.g.
-InfoHunter OSINT or the WatchHunter collector; ``estado`` only probes
-localhost ports), no downloads or installs, no attribution, and a
+InfoHunter OSINT or the WatchHunter collector, plus the explicit
+``hunter update --check`` release lookup; ``estado`` only probes
+localhost ports and plain ``hunter update`` reads local files only),
+no downloads or installs -- ``update`` reports and prints the exact
+by-hand commands, and only ``--check --write-pins`` writes, refreshing
+``suite_versions.json`` pins to verified release tags -- no
+attribution, and a
 missing tool checkout is an error, never a silent fallback. Tools
 with an existing CLI (InfoHunter, APTHunter, WatchHunter) are reused
 as-is via subprocess in their own checkout/interpreter;
@@ -59,6 +65,7 @@ from hunter_common import load_bundle, make_bundle
 from . import catalog, reports
 from .config import APPS, app_root, apps_root, data_root, interpreter
 from .search_tools import filter_by_entity, plain_snippet
+from .update import UpdateError, apply_pin_updates, fetch_all_latest, plan_pin_updates, update_report
 from .versions import ManifestError, load_manifest, read_installed_version
 
 SUITE_ROOT = Path(__file__).resolve().parents[1]
@@ -274,6 +281,109 @@ def _cmd_estado(args) -> int:
     else:
         print(f"Índice compartido: aún no existe ({index['data_dir']})")
     return 0
+
+
+_UPDATE_LABELS = {"up_to_date": "al día", "outdated": "DESACTUALIZADA",
+                  "missing": "no descargada", "ahead": "por encima del pin",
+                  "unknown": "versión desconocida"}
+
+
+def _cmd_update(args) -> int:
+    """Installed vs pinned locally; --check adds latest GitHub releases.
+
+    Exit 0 only when everything matches its pin (and, with --check,
+    no newer release and no check error); 1 when there is something
+    to update or review. Nothing is downloaded or installed, ever:
+    outdated/missing rows carry the exact by-hand commands, and
+    --write-pins only refreshes suite_versions.json to verified tags.
+    """
+    if args.write_pins and not args.check:
+        raise CliError("--write-pins exige --check: los pins solo se "
+                       "refrescan a tags de release verificados en GitHub.")
+    if args.dry_run and not args.write_pins:
+        raise CliError("--dry-run solo tiene sentido con "
+                       "--check --write-pins.")
+    latest = fetch_all_latest() if args.check else None
+    report = update_report(check=args.check, latest=latest)
+    planned: list[dict] = []
+    written: list[dict] = []
+    if args.write_pins:
+        try:
+            planned = plan_pin_updates(report)
+            if planned and not args.dry_run:
+                written = apply_pin_updates(planned)
+                # Rebuild against the new pins (same verified latest
+                # data, no second network pass) so commands target
+                # the refreshed known-good combination.
+                report = update_report(check=True, latest=latest)
+        except UpdateError as error:
+            raise CliError(str(error)) from None
+    report["pin_changes_planned"] = planned
+    report["pins_written"] = written
+    report["dry_run"] = bool(args.dry_run)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 1 if report["update_available"] else 0
+    scope = ("con red: últimas releases de GitHub consultadas"
+             if args.check else
+             "sin red: solo ficheros locales (usa --check para "
+             "consultar las últimas releases en GitHub)")
+    print(f"HunterSuite {report['suite_version']} · apps en "
+          f"{report['apps_root']} · {scope}")
+    for row in [report["suite"], *report["tools"]]:
+        installed = (f"v{row['installed_version']}"
+                     if row["installed_version"] else "-")
+        line = (f"  {row['name']:<16} instalada {installed:<8} "
+                f"pin v{row['pinned_version'] or '?':<8} "
+                f"{_UPDATE_LABELS[row['status']]}")
+        if args.check:
+            latest_text = (f"v{row['latest_version']}"
+                           if row["latest_version"] else "?")
+            line += f" · última release {latest_text}"
+            if row["check_error"]:
+                line += f" · error de consulta: {row['check_error']}"
+        print(line)
+        for note in row["notes"]:
+            print(f"    nota: {note}")
+    shared = report["hunter_shared"]
+    shared_line = (f"  {'hunter-shared':<16} pin "
+                   f"v{shared['pinned_version'] or '?'} "
+                   f"(SHA {(shared['pinned_sha'] or '?')[:12]}…)")
+    if args.check:
+        shared_line += (f" · última release "
+                        f"v{shared['latest_version'] or '?'}"
+                        + (" · DESACTUALIZADO" if shared["status"] == "outdated" else "")
+                        + (f" · error de consulta: {shared['check_error']}"
+                           if shared["check_error"] else ""))
+    print(shared_line)
+    for note in shared["notes"]:
+        print(f"    nota: {note}")
+    if planned and args.dry_run:
+        print("Pins que se refrescarían (--dry-run, nada escrito): "
+              + ", ".join(f"{c['name']} v{c['from']} -> v{c['to']}"
+                          for c in planned))
+    elif written:
+        print("Pins refrescados en suite_versions.json: "
+              + ", ".join(f"{c['name']} v{c['from']} -> v{c['to']}"
+                          for c in written)
+              + ". Actualiza la tabla del README y re-ejecuta la demo "
+                "end-to-end antes de dar la combinación por probada; "
+                "ningún checkout se ha tocado.")
+    elif args.write_pins:
+        print("Pins ya al día con las últimas releases; nada que escribir.")
+    command_rows = [row for row in [report["suite"], *report["tools"]]
+                    if row["commands"]]
+    if command_rows:
+        print("La CLI no descarga ni instala nada; comandos exactos "
+              "para actualizar a mano:")
+        for row in command_rows:
+            print(f"  {row['name']}:")
+            for command in row["commands"]:
+                print(f"    {command}")
+    if not report["update_available"]:
+        print("Todo al día con la combinación fijada"
+              + (" y con las últimas releases." if args.check else "."))
+    return 1 if report["update_available"] else 0
 
 
 def _split_values(values: list[str] | None) -> list[str] | None:
@@ -530,6 +640,22 @@ def build_parser() -> argparse.ArgumentParser:
                             help="Versiones fijadas/instaladas, puertos e índice")
     estado.add_argument("--json", action="store_true")
 
+    update = sub.add_parser(
+        "update", aliases=["actualizar"],
+        help="Instaladas vs pins locales; --check consulta GitHub")
+    update.add_argument("--check", action="store_true",
+                        help="Consultar las últimas releases en GitHub "
+                             "(única red de este comando; sin él, solo "
+                             "ficheros locales)")
+    update.add_argument("--write-pins", action="store_true",
+                        help="Con --check: refrescar suite_versions.json "
+                             "a los tags verificados (nunca degrada; "
+                             "no toca checkouts)")
+    update.add_argument("--dry-run", action="store_true",
+                        help="Con --check --write-pins: mostrar los "
+                             "cambios de pin sin escribir")
+    update.add_argument("--json", action="store_true")
+
     buscar = sub.add_parser("buscar", aliases=["search"],
                             help="Buscar en el índice compartido local")
     buscar.add_argument("query", nargs="?", default="",
@@ -609,6 +735,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command in ("estado", "status"):
             return _cmd_estado(args)
+        if args.command in ("update", "actualizar"):
+            return _cmd_update(args)
         if args.command in ("buscar", "search"):
             return _cmd_buscar(args)
         if args.command in ("indice", "index"):
