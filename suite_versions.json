@@ -3,43 +3,43 @@
         "APTHunter": {
             "repository": "https://github.com/feedphantom/APTHunter.git",
             "tag": "v0.3.0",
-            "tag_published": false,
+            "tag_published": true,
             "version": "0.3.0"
         },
         "CaseHunter": {
             "repository": "https://github.com/feedphantom/CaseHunter.git",
             "tag": "v1.2.0",
-            "tag_published": false,
+            "tag_published": true,
             "version": "1.2.0"
         },
         "DetectionHunter": {
             "repository": "https://github.com/feedphantom/DetectionHunter.git",
             "tag": "v1.2.0",
-            "tag_published": false,
+            "tag_published": true,
             "version": "1.2.0"
         },
         "InfoHunter": {
             "repository": "https://github.com/feedphantom/InfoHunter.git",
             "tag": "v0.3.0",
-            "tag_published": false,
+            "tag_published": true,
             "version": "0.3.0"
         },
         "ReverseHunter": {
             "repository": "https://github.com/feedphantom/ReverseHunter.git",
             "tag": "v0.3.0",
-            "tag_published": false,
+            "tag_published": true,
             "version": "0.3.0"
         },
         "WatchHunter": {
             "repository": "https://github.com/feedphantom/WatchHunter.git",
             "tag": "v1.2.0",
-            "tag_published": false,
+            "tag_published": true,
             "version": "1.2.0"
         }
     },
     "notes": [
         "Known-good combination HunterSuite installs: one pinned version per tool, cloned by its v<version> tag instead of the moving default branch.",
-        "Pinned combination updated 2026-12-19: InfoHunter v0.3.0, APTHunter v0.3.0, DetectionHunter v1.2.0, WatchHunter v1.2.0, CaseHunter v1.2.0, ReverseHunter v0.3.0. tag_published stays false until each tag is created and verified on GitHub, then flips to true in a follow-up. A failed pinned clone is an error, never a silent fallback.",
+        "Pinned combination updated 2026-12-19: InfoHunter v0.3.0, APTHunter v0.3.0, DetectionHunter v1.2.0, WatchHunter v1.2.0, CaseHunter v1.2.0, ReverseHunter v0.3.0. All seven releases were published and verified on GitHub on 2026-12-20, so every entry records tag_published: true. A failed pinned clone is an error, never a silent fallback.",
         "Legacy tags that do not match these release versions are deliberately not used."
     ],
     "schema": "hunter.suite-versions/v1",
