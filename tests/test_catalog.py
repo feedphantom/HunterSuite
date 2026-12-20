@@ -62,7 +62,7 @@ class CatalogTests(unittest.TestCase):
                  'external_references': [{'source_name': 'mitre-attack', 'external_id': 'G9999', 'url': 'https://attack.mitre.org/groups/G9999/'}]}
         path = app_root('APTHunter') / 'data' / 'enterprise-attack.json'
         path.parent.mkdir(parents=True)
-        path.write_text(json.dumps({'type': 'bundle', 'objects': [valid, {**valid, 'id': 'revoked-fixture', 'revoked': True}, {**valid, 'id': 'deprecated-fixture', 'x_mitre_deprecated': True}, {**valid, 'id': 'malware-fixture', 'type': 'malware'}]}), encoding='utf-8')
+        path.write_text(json.dumps({'type': 'bundle', 'objects': [valid, {**valid, 'id': 'revoked-fixture', 'revoked': True}, {**valid, 'id': 'deprecated-fixture', 'x_mitre_deprecated': True}, {**valid, 'id': 'malware-fixture', 'type': 'malware', 'name': 'Synthetic malware', 'aliases': []}]}), encoding='utf-8')
         before = hashlib.sha256(path.read_bytes()).digest()
         catalog._apt()
         catalog._apt()
@@ -79,7 +79,10 @@ class CatalogTests(unittest.TestCase):
         # A bundle published directly by APTHunter must update the same record,
         # rather than introduce a second spelling of the source identifier.
         bridge.index_bundle(make_bundle('APTHunter', [{**record, 'summary': 'Published application version'}]))
-        self.assertEqual(len(bridge.search_index('', ['APTHunter'])), 1)
+        # Group + the malware fixture as attack-software (tanda 3);
+        # revoked/deprecated stay out.
+        self.assertEqual({row['id'] for row in bridge.search_index('', ['APTHunter'])},
+                         {expected_id, 'attack-software:malware-fixture'})
         self.assertEqual(bridge.search_index('Published application version')[0]['id'], expected_id)
         self.assertEqual(hashlib.sha256(path.read_bytes()).digest(), before)
 
@@ -176,7 +179,10 @@ class CatalogTests(unittest.TestCase):
     def test_refresh_reports_reverse_even_without_any_delivery(self):
         result = {row['app']: row for row in catalog.refresh_index()}
         self.assertEqual(set(result), set(APPS))
-        self.assertEqual(result['ReverseHunter'], {'app': 'ReverseHunter', 'records': 0, 'status': 'ok'})
+        reverse = result['ReverseHunter']
+        self.assertEqual((reverse['records'], reverse['status']), (0, 'ok'))
+        self.assertEqual(reverse['detail'], {'deliveries': 0, 'rh-index': 0})
+        self.assertTrue(any('rh-index' in note for note in reverse['skipped']))
 
     def test_refresh_isolates_corrupt_source_and_keeps_other_local_results(self):
         path = app_root('APTHunter') / 'data' / 'enterprise-attack.json'
@@ -187,9 +193,14 @@ class CatalogTests(unittest.TestCase):
         (reports / 'surviving-fixture.pdf').write_bytes(b'%PDF-1.4\n%%EOF')
         result = {row['app']: row for row in catalog.refresh_index()}
         self.assertEqual(set(result), set(APPS))
-        self.assertEqual(result['APTHunter']['status'], 'error')
-        self.assertTrue(result['APTHunter']['detail'])
-        self.assertEqual(result['InfoHunter']['status'], 'ok')
+        self.assertEqual(result['APTHunter']['status'], 'partial')
+        self.assertTrue(any('attack-group' in note
+                            for note in result['APTHunter']['skipped']))
+        self.assertTrue(any('kev' in note
+                            for note in result['APTHunter']['skipped']))
+        # Reports indexed; absent history is reported skipped.
+        self.assertEqual(result['InfoHunter']['status'], 'partial')
+        self.assertEqual(result['InfoHunter']['detail']['report'], 1)
         self.assertEqual(len(bridge.search_index('surviving-fixture.pdf', ['InfoHunter'])), 1)
 
     def test_prune_only_removes_refresh_namespace_rows(self):
@@ -203,8 +214,12 @@ class CatalogTests(unittest.TestCase):
             finding('dashboard-1', 'Dashboard finding kept by prune'),
             finding('report:deleted.pdf', 'deleted.pdf')]))
         result = {row['app']: row for row in catalog.prune_index()}
-        self.assertEqual(result['InfoHunter']['status'], 'ok')
+        # report: pruned; info-history: skipped (source absent).
+        self.assertEqual(result['InfoHunter']['status'], 'partial')
         self.assertEqual(result['InfoHunter']['removed'], 1)
+        self.assertEqual(result['InfoHunter']['namespaces']
+                         ['info-history']['status'], 'skipped')
+        self.assertIn('rh-index', result['ReverseHunter']['detail'])
         self.assertEqual(result['CaseHunter']['status'], 'skipped')
         self.assertEqual(result['DetectionHunter']['status'], 'skipped')
         ids = {row['id'] for row in bridge.search_index('', ['InfoHunter'])}
@@ -217,6 +232,123 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(result['InfoHunter']['status'], 'skipped')
         self.assertEqual(
             len(bridge.search_index('', ['InfoHunter'])), 1)
+
+
+    def write_apt_fixture(self, objects, kev=True):
+        path = app_root('APTHunter') / 'data' / 'enterprise-attack.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({'type': 'bundle', 'objects': objects}),
+                        encoding='utf-8')
+        if kev:
+            (path.parent / 'cisa-kev.json').write_text(json.dumps({
+                'catalogVersion': 'fixture', 'dateReleased': '2026-12-20',
+                'vulnerabilities': [{
+                    'cveID': 'CVE-2026-12345', 'vendorProject': 'FixtureVendor',
+                    'product': 'FixtureProduct',
+                    'vulnerabilityName': 'Fixture RCE',
+                    'dateAdded': '2026-12-01', 'dueDate': '2026-12-22',
+                    'shortDescription': 'Fixture remote code execution.',
+                    'requiredAction': 'Apply mitigations.',
+                    'knownRansomwareCampaignUse': 'Known'}]}),
+                encoding='utf-8')
+        return path
+
+    @staticmethod
+    def attack_obj(kind, stix_id, name, external):
+        return {'type': kind, 'id': stix_id, 'name': name,
+                'description': f'{name} fixture', 'modified': '2026-02-03',
+                'external_references': [{
+                    'source_name': 'mitre-attack', 'external_id': external,
+                    'url': f'https://attack.mitre.org/{external}/'}]}
+
+    def test_refresh_and_prune_techniques_software_and_kev(self):
+        objects = [
+            self.attack_obj('intrusion-set', 'intrusion-set--g1',
+                            'Fixture Group', 'G9999'),
+            self.attack_obj('attack-pattern', 'attack-pattern--t1',
+                            'Fixture Technique', 'T9999'),
+            self.attack_obj('tool', 'tool--s1', 'Fixture Tool', 'S9999'),
+        ]
+        self.write_apt_fixture(objects)
+        result = {row['app']: row for row in catalog.refresh_index()}
+        apt = result['APTHunter']
+        self.assertEqual(apt['status'], 'ok')
+        self.assertEqual(apt['detail'], {'attack-group': 1,
+                                         'attack-technique': 1,
+                                         'attack-software': 1, 'kev': 1})
+        self.assertEqual(len(bridge.search_index('T9999', ['APTHunter'])), 1)
+        self.assertEqual(
+            len(bridge.search_index('CVE-2026-12345', ['APTHunter'])), 1)
+        # Technique vanishes + KEV cache deleted: attack namespaces
+        # prune, kev is skipped and its row survives.
+        self.write_apt_fixture(objects[:1] + objects[2:], kev=False)
+        (app_root('APTHunter') / 'data' / 'cisa-kev.json').unlink()
+        result = {row['app']: row for row in catalog.prune_index('APTHunter')}
+        apt = result['APTHunter']
+        self.assertEqual(apt['status'], 'partial')
+        self.assertEqual(apt['removed'], 1)
+        self.assertEqual(apt['namespaces']['kev']['status'], 'skipped')
+        self.assertEqual(bridge.search_index('T9999', ['APTHunter']), [])
+        self.assertEqual(
+            len(bridge.search_index('CVE-2026-12345', ['APTHunter'])), 1)
+
+    def write_history_fixture(self, entries):
+        history = data_root('InfoHunter') / 'query-history'
+        history.mkdir(parents=True, exist_ok=True)
+        path = history / ('a' * 64 + '.json')
+        path.write_text(json.dumps({
+            'schema': 'infohunter.query-history/v1', 'kind': 'domain',
+            'target': 'example.test', 'entries': entries}),
+            encoding='utf-8')
+        return path
+
+    @staticmethod
+    def history_entry(entry_id='entry-1'):
+        return {'id': entry_id, 'kind': 'domain', 'target': 'example.test',
+                'observed_at': '2026-12-01T10:00:00Z',
+                'selected_sources': ['dns'],
+                'sources': {'dns': {'state': 'success', 'facts': [
+                    'a_records=192.0.2.10', 'api_key=sekret']}},
+                'fact_count': 2}
+
+    def test_refresh_and_prune_info_history(self):
+        reports = app_root('InfoHunter') / 'reports'
+        reports.mkdir(parents=True)
+        (reports / 'kept.pdf').write_bytes(b'%PDF-1.4\n%%EOF')
+        self.write_history_fixture([self.history_entry()])
+        result = {row['app']: row for row in catalog.refresh_index()}
+        info = result['InfoHunter']
+        self.assertEqual(info['status'], 'ok')
+        self.assertEqual(info['detail'], {'report': 1, 'info-history': 1})
+        hits = bridge.search_index('192.0.2.10', ['InfoHunter'])
+        self.assertEqual([hit['id'] for hit in hits],
+                         ['info-history:entry-1'])
+        self.assertNotIn('sekret', json.dumps(hits))
+        # Entry deleted from history: ghost pruned, report kept.
+        self.write_history_fixture([])
+        result = {row['app']: row for row in catalog.prune_index('InfoHunter')}
+        self.assertEqual(result['InfoHunter']['status'], 'ok')
+        self.assertEqual(result['InfoHunter']['removed'], 1)
+        self.assertEqual(bridge.search_index('192.0.2.10', ['InfoHunter']), [])
+        self.assertEqual(
+            len(bridge.search_index('kept.pdf', ['InfoHunter'])), 1)
+
+    def test_corrupt_history_blocks_only_its_namespace_prune(self):
+        bridge.index_bundle(make_bundle('InfoHunter', [
+            finding('info-history:ghost', 'History ghost kept'),
+            finding('report:gone.pdf', 'gone.pdf')]))
+        reports = app_root('InfoHunter') / 'reports'
+        reports.mkdir(parents=True)
+        history = data_root('InfoHunter') / 'query-history'
+        history.mkdir(parents=True)
+        (history / ('b' * 64 + '.json')).write_text('{broken',
+                                                    encoding='utf-8')
+        result = {row['app']: row for row in catalog.prune_index('InfoHunter')}
+        info = result['InfoHunter']
+        self.assertEqual(info['status'], 'partial')
+        self.assertEqual(info['removed'], 1)  # only report:gone.pdf
+        ids = {row['id'] for row in bridge.search_index('', ['InfoHunter'])}
+        self.assertEqual(ids, {'info-history:ghost'})
 
 
 if __name__ == '__main__':

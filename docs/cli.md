@@ -44,18 +44,30 @@ python hunter.py buscar CVE-2024-12345 --desde 2026-01-01 --facetas
 ### `indice refrescar|estado|podar` (alias `index`)
 
 `refrescar` reindexa desde los datos locales de cada herramienta
-(igual que el botón del panel; `--podar` poda después). `estado`
-muestra registros por productor y total, sin crear la base si aún
-no existe. `podar` retira solo las filas del namespace que crea el
-refresco (grupos ATT&CK `attack-group:`, informes PDF `report:`,
-alertas `watchhunter:`) cuyo origen ya no existe; los hallazgos
-indexados por otras vías se conservan, y si la fuente falta o la
-enumeración toca su tope, ese productor se salta en vez de podar a
-ciegas. CaseHunter sincroniza sus borrados al refrescar;
-Detection/Reverse no tienen namespace propio y se reportan como
-saltados. `--producer` limita la poda a una herramienta y `--json`
-da el informe en JSON. La poda nunca toca los datos de origen,
-solo el índice compartido.
+(igual que el botón del panel; `--podar` poda después) y reporta
+por productor los indexados por namespace y los saltados con su
+motivo: APTHunter grupos/técnicas/software ATT&CK
+(`attack-group:`/`attack-technique:`/`attack-software:`) desde el
+dataset Enterprise local y CISA KEV (`kev:`) desde la caché local
+que APTHunter escribe al cargar el catálogo (sin carga previa en
+APTHunter, KEV se salta; HunterSuite nunca lo descarga);
+InfoHunter informes PDF (`report:`) e historial local de consultas
+(`info-history:`, hechos acotados sin claves); WatchHunter alertas
+(`watchhunter:`); ReverseHunter entregas a casos más el conteo de
+análisis indexados opt-in (`rh-index:`, que no se refrescan ni se
+podan aquí). `estado` muestra registros por productor y total, sin
+crear la base si aún no existe. `podar` retira solo las filas de
+esos namespaces cuyo origen ya no existe, y solo cuando la fuente
+se pudo enumerar completa: si falta, está corrupta o toca su tope,
+ese namespace se salta (estado `partial`/`skipped` con el motivo)
+en vez de podar a ciegas; los hallazgos indexados por otras vías se
+conservan. CaseHunter sincroniza sus borrados al refrescar;
+DetectionHunter no tiene namespace propio y ReverseHunter
+`rh-index:` no tiene fuente local enumerable (retirada manual en
+ReverseHunter): ambos se reportan como saltados. `--producer`
+limita la poda a una herramienta y `--json` da el informe completo
+en JSON (indexados/podados/saltados por productor y namespace).
+La poda nunca toca los datos de origen, solo el índice compartido.
 
 ### `analizar <herramienta> ...` (alias `analyze`)
 

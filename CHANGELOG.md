@@ -9,6 +9,27 @@ See `RELEASING.md` for how a release is cut.
 
 ### Added
 
+- Global-search coverage and pruning for the tanda-3 namespaces:
+  `catalog.refresh_index` now also indexes ATT&CK techniques and
+  software (`attack-technique:`/`attack-software:`) and CISA KEV
+  (`kev:`) from APTHunter's local dataset/cache, and InfoHunter's
+  local query history (`info-history:`, bounded facts, secret-shaped
+  paths filtered) besides PDF report names — all read from local
+  files, sibling apps never imported or executed, KEV never
+  downloaded here (it needs one explicit prior load in APTHunter,
+  otherwise it is reported skipped). Refresh and prune reports now
+  carry per-producer/per-namespace counts: indexed (`detail`),
+  pruned/kept (`namespaces`) and skipped with reasons (`skipped`,
+  status `partial` when some namespaces were skipped);
+  `hunter indice refrescar|podar` prints them and `--json` carries
+  the full report. Pruning is per namespace and only against a
+  complete enumeration — absent/corrupt/capped sources skip that
+  namespace, never a blind wipe — and ReverseHunter `rh-index:`
+  opt-in rows are counted on refresh but never pruned here (no
+  local source to enumerate; removal is explicit in ReverseHunter),
+  reported as skipped with that reason.
+
+
 - Global search UI/CLI on the hunter-shared v0.3.0 FTS5 engine:
   facet pickers with counts (producer, severity, kind, entity type,
   case), date range, real total with pagination, highlighted

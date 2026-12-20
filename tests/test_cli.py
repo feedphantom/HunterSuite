@@ -188,13 +188,23 @@ class CliTests(unittest.TestCase):
         code, out, _ = run(["indice", "refrescar", "--json"])
         self.assertEqual(code, 0)
         report = json.loads(out)
-        self.assertTrue(all(row["status"] == "ok" for row in report))
+        # Absent local sources are partial with skipped reasons and
+        # per-namespace indexed counts, never silent zeroes.
+        self.assertTrue(all(row["status"] in ("ok", "partial")
+                            for row in report))
+        by_app = {row["app"]: row for row in report}
+        self.assertEqual(by_app["APTHunter"]["detail"]["kev"], 0)
+        self.assertTrue(any("kev" in note
+                            for note in by_app["APTHunter"]["skipped"]))
+        self.assertIn("info-history", by_app["InfoHunter"]["detail"])
         code, out, _ = run(["indice", "podar", "--json"])
         self.assertEqual(code, 0)
         by_app = {row["app"]: row for row in json.loads(out)}
         # No InfoHunter reports folder here: prune skips, never wipes.
         self.assertEqual(by_app["InfoHunter"]["status"], "skipped")
         self.assertEqual(by_app["CaseHunter"]["status"], "skipped")
+        self.assertEqual(by_app["ReverseHunter"]["status"], "skipped")
+        self.assertIn("rh-index", by_app["ReverseHunter"]["detail"])
         code, out, _ = run(["buscar", "gateway"])
         self.assertIn("Mostrando 2 de 2", out)
 
