@@ -1,7 +1,7 @@
 """Report rendering for Hunter bundles (local copy, kept for now).
 
 HunterSuite already pins the published `hunter-shared` package
-(v0.2.0, by full commit SHA), but this module is still a local copy
+(v0.3.0, by full commit SHA), but this module is still a local copy
 of `hunter_shared.reports`; replacing it with
 `from hunter_shared import reports` is a separate migration. Keep
 behaviour identical to the package version meanwhile.

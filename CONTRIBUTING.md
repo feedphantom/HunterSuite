@@ -38,8 +38,8 @@ python -m streamlit run app.py --server.address 127.0.0.1
 - The suite page in `docs/` is static and dependency-free; keep it that way so GitHub Pages needs no build step.
 
 `hunter_common.py` and `hunter_bridge.py` are thin local compatibility
-shims over the shared `hunter-shared` package (v0.2.0, pinned by full
-commit SHA `f3da90318bef125f8499b62f547b0c02551b5ea0` in `requirements.txt`,
+shims over the shared `hunter-shared` package (v0.3.0, pinned by full
+commit SHA `4eccd9aa41dd5556f52fe4ef87e2fb65ab563c6e` in `requirements.txt`,
 `requirements-lock.txt` and `pyproject.toml`, guarded by
 `tests/test_hunter_shared_pin.py`). Do not add shared logic to the
 shims: change `hunter-shared` instead and bump the pin here.
