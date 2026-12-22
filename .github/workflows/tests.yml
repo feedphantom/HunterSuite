@@ -17,7 +17,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -35,30 +35,30 @@ jobs:
   bundle-contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: HunterSuite
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: feedphantom/InfoHunter
           path: InfoHunter
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: feedphantom/APTHunter
           path: APTHunter
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: feedphantom/DetectionHunter
           path: DetectionHunter
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: feedphantom/WatchHunter
           path: WatchHunter
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: feedphantom/CaseHunter
           path: CaseHunter
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: feedphantom/ReverseHunter
           path: ReverseHunter
