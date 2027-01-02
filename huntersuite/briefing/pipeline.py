@@ -1,5 +1,6 @@
 """Pipeline: ingest -> window filter -> dedupe -> rank -> select ->
 render -> archive as draft. Nothing is published without human review."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -17,9 +18,13 @@ def _in_window(item: Item, since: datetime) -> bool:
     return item.published_at is None or item.published_at >= since
 
 
-def build_briefing(items: list[Item], failures: list[str] | None = None,
-                   now: datetime | None = None, hours: int = 24,
-                   profile: str = "personal") -> Briefing:
+def build_briefing(
+    items: list[Item],
+    failures: list[str] | None = None,
+    now: datetime | None = None,
+    hours: int = 24,
+    profile: str = "personal",
+) -> Briefing:
     moment = now or datetime.now(UTC)
     since = moment - timedelta(hours=hours)
     windowed = [item for item in items if _in_window(item, since)]
@@ -37,12 +42,18 @@ def build_briefing(items: list[Item], failures: list[str] | None = None,
     return briefing
 
 
-def generate(store: BriefingStore, fetcher: Fetcher | None = None,
-             source_ids: list[str] | None = None, now: datetime | None = None,
-             hours: int = 24, profile: str = "personal") -> Briefing:
+def generate(
+    store: BriefingStore,
+    fetcher: Fetcher | None = None,
+    source_ids: list[str] | None = None,
+    now: datetime | None = None,
+    hours: int = 24,
+    profile: str = "personal",
+) -> Briefing:
     moment = now or datetime.now(UTC)
-    items, failures = ingest(enabled_sources(source_ids), fetcher=fetcher,
-                             captured_at=moment)
+    items, failures = ingest(
+        enabled_sources(source_ids), fetcher=fetcher, captured_at=moment
+    )
     for item in items:
         store.save_item(item)
     store.connection.commit()

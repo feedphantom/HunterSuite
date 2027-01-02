@@ -4,6 +4,7 @@ The fetcher is injectable so tests run offline with fixtures. The default
 fetcher uses urllib with a timeout and a size cap; no scraping of HTML
 pages, only the RSS/API endpoints declared in the catalogue.
 """
+
 from __future__ import annotations
 
 import json
@@ -61,8 +62,11 @@ def _child_text(element: ET.Element, names: tuple[str, ...]) -> str:
 
 def parse_feed(source: Source, payload: bytes, captured_at: datetime) -> list[Item]:
     root = ET.fromstring(payload)
-    entries = [element for element in root.iter()
-               if _localname(element.tag) in ("item", "entry")]
+    entries = [
+        element
+        for element in root.iter()
+        if _localname(element.tag) in ("item", "entry")
+    ]
     items = []
     for entry in entries:
         title = _child_text(entry, ("title",))
@@ -70,16 +74,30 @@ def parse_feed(source: Source, payload: bytes, captured_at: datetime) -> list[It
         if not title or not url:
             continue
         summary = _child_text(entry, ("description", "summary", "content"))
-        published = _parse_date(_child_text(entry, ("pubdate", "published", "updated", "date")))
-        items.append(Item(source_id=source.id, title=title, url=url, summary=summary,
-                          published_at=published, captured_at=captured_at))
+        published = _parse_date(
+            _child_text(entry, ("pubdate", "published", "updated", "date"))
+        )
+        items.append(
+            Item(
+                source_id=source.id,
+                title=title,
+                url=url,
+                summary=summary,
+                published_at=published,
+                captured_at=captured_at,
+            )
+        )
     return items
 
 
-def parse_kev(source: Source, payload: bytes, captured_at: datetime, limit: int = 100) -> list[Item]:
+def parse_kev(
+    source: Source, payload: bytes, captured_at: datetime, limit: int = 100
+) -> list[Item]:
     data = json.loads(payload.decode("utf-8", errors="replace"))
     vulnerabilities = data.get("vulnerabilities", []) if isinstance(data, dict) else []
-    rows = sorted(vulnerabilities, key=lambda row: row.get("dateAdded", ""), reverse=True)[:limit]
+    rows = sorted(
+        vulnerabilities, key=lambda row: row.get("dateAdded", ""), reverse=True
+    )[:limit]
     items = []
     for row in rows:
         cve = row.get("cveID", "")
@@ -93,18 +111,22 @@ def parse_kev(source: Source, payload: bytes, captured_at: datetime, limit: int 
             f"Acción requerida: {row.get('requiredAction', '')} "
             f"(fecha límite {row.get('dueDate', 'sin fecha')})."
         )
-        items.append(Item(
-            source_id=source.id,
-            title=f"{cve} en CISA KEV: {row.get('vulnerabilityName', '')}".strip(),
-            url=f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cve}",
-            summary=summary,
-            published_at=_parse_date(row.get("dateAdded", "")),
-            captured_at=captured_at,
-        ))
+        items.append(
+            Item(
+                source_id=source.id,
+                title=f"{cve} en CISA KEV: {row.get('vulnerabilityName', '')}".strip(),
+                url=f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cve}",
+                summary=summary,
+                published_at=_parse_date(row.get("dateAdded", "")),
+                captured_at=captured_at,
+            )
+        )
     return items
 
 
-def parse_ransomware(source: Source, payload: bytes, captured_at: datetime, limit: int = 100) -> list[Item]:
+def parse_ransomware(
+    source: Source, payload: bytes, captured_at: datetime, limit: int = 100
+) -> list[Item]:
     data = json.loads(payload.decode("utf-8", errors="replace"))
     rows = data if isinstance(data, list) else data.get("victims", [])
     items = []
@@ -119,17 +141,27 @@ def parse_ransomware(source: Source, payload: bytes, captured_at: datetime, limi
         activity = row.get("activity", "")
         summary = (
             f"Reclamación sin confirmar: {group} publica a {victim} en su sitio de filtraciones"
-            + (f" ({country}" + (f", {activity}" if activity else "") + ")" if country else "")
+            + (
+                f" ({country}" + (f", {activity}" if activity else "") + ")"
+                if country
+                else ""
+            )
             + ". Tratar como reclamación del actor, no como hecho confirmado."
         )
-        items.append(Item(
-            source_id=source.id,
-            title=f"{group} reclama a {victim}",
-            url=row.get("url") or row.get("post_url") or "https://www.ransomware.live/",
-            summary=summary,
-            published_at=_parse_date(str(row.get("discovered") or row.get("published") or "")),
-            captured_at=captured_at,
-        ))
+        items.append(
+            Item(
+                source_id=source.id,
+                title=f"{group} reclama a {victim}",
+                url=row.get("url")
+                or row.get("post_url")
+                or "https://www.ransomware.live/",
+                summary=summary,
+                published_at=_parse_date(
+                    str(row.get("discovered") or row.get("published") or "")
+                ),
+                captured_at=captured_at,
+            )
+        )
     return items
 
 
@@ -140,8 +172,11 @@ _PARSERS = {
 }
 
 
-def ingest(sources: list[Source], fetcher: Fetcher | None = None,
-           captured_at: datetime | None = None) -> tuple[list[Item], list[str]]:
+def ingest(
+    sources: list[Source],
+    fetcher: Fetcher | None = None,
+    captured_at: datetime | None = None,
+) -> tuple[list[Item], list[str]]:
     """Fetch and normalize every source; a failing source is reported in
     the failures list and never aborts the run."""
     fetch = fetcher or default_fetcher

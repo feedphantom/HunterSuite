@@ -3,6 +3,7 @@
 Detection is keyword based and deliberately conservative: it labels what
 the source says, it never attributes an incident to an actor by itself.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -17,54 +18,240 @@ _TECHNIQUE = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
 _TAG = re.compile(r"<[^>]+>")
 
 ACTORS = (
-    "APT28", "APT29", "APT31", "APT32", "APT33", "APT34", "APT35", "APT36",
-    "APT37", "APT38", "APT40", "APT41", "Lazarus", "Sandworm", "Turla",
-    "Kimsuky", "Mustang Panda", "Volt Typhoon", "Salt Typhoon", "Flax Typhoon",
-    "Midnight Blizzard", "Forest Blizzard", "Seashell Blizzard", "Star Blizzard",
-    "Scattered Spider", "LockBit", "BlackCat", "ALPHV", "Cl0p", "RansomHub",
-    "Play", "Akira", "Qilin", "Medusa", "Rhysida", "Hunters International",
-    "NoName057", "Anonymous Sudan", "KillNet",
+    "APT28",
+    "APT29",
+    "APT31",
+    "APT32",
+    "APT33",
+    "APT34",
+    "APT35",
+    "APT36",
+    "APT37",
+    "APT38",
+    "APT40",
+    "APT41",
+    "Lazarus",
+    "Sandworm",
+    "Turla",
+    "Kimsuky",
+    "Mustang Panda",
+    "Volt Typhoon",
+    "Salt Typhoon",
+    "Flax Typhoon",
+    "Midnight Blizzard",
+    "Forest Blizzard",
+    "Seashell Blizzard",
+    "Star Blizzard",
+    "Scattered Spider",
+    "LockBit",
+    "BlackCat",
+    "ALPHV",
+    "Cl0p",
+    "RansomHub",
+    "Play",
+    "Akira",
+    "Qilin",
+    "Medusa",
+    "Rhysida",
+    "Hunters International",
+    "NoName057",
+    "Anonymous Sudan",
+    "KillNet",
 )
 
 STATE_MARKERS = (
-    "state-sponsored", "state sponsored", "patrocinado por el estado",
-    "actor estatal", "russian", "ruso", "rusia", "chinese", "chino", "china",
-    "iranian", "iraní", "irani", "north korea", "norcoreano", "corea del norte",
-    "gru", "svr", "fsb", "mss", "rgb",
+    "state-sponsored",
+    "state sponsored",
+    "patrocinado por el estado",
+    "actor estatal",
+    "russian",
+    "ruso",
+    "rusia",
+    "chinese",
+    "chino",
+    "china",
+    "iranian",
+    "iraní",
+    "irani",
+    "north korea",
+    "norcoreano",
+    "corea del norte",
+    "gru",
+    "svr",
+    "fsb",
+    "mss",
+    "rgb",
 )
 
 SECTORS = {
-    "salud": ("hospital", "salud", "healthcare", "health", "clínica", "clinica", "sanitario"),
-    "energía": ("energía", "energia", "energy", "eléctric", "electric", "petróleo", "petroleo", "oil", "gas"),
+    "salud": (
+        "hospital",
+        "salud",
+        "healthcare",
+        "health",
+        "clínica",
+        "clinica",
+        "sanitario",
+    ),
+    "energía": (
+        "energía",
+        "energia",
+        "energy",
+        "eléctric",
+        "electric",
+        "petróleo",
+        "petroleo",
+        "oil",
+        "gas",
+    ),
     "agua": ("agua", "water", "depuradora", "saneamiento"),
-    "transporte": ("transporte", "transport", "ferrocarril", "rail", "aeropuerto", "airport",
-                   "aviación", "aviacion", "marítimo", "maritimo", "puerto"),
-    "finanzas": ("banco", "bank", "financier", "finance", "seguros", "insurance", "pagos", "payments"),
-    "administración": ("administración", "administracion", "government", "gobierno", "ministerio",
-                       "ayuntamiento", "municipal", "sector público", "sector publico"),
+    "transporte": (
+        "transporte",
+        "transport",
+        "ferrocarril",
+        "rail",
+        "aeropuerto",
+        "airport",
+        "aviación",
+        "aviacion",
+        "marítimo",
+        "maritimo",
+        "puerto",
+    ),
+    "finanzas": (
+        "banco",
+        "bank",
+        "financier",
+        "finance",
+        "seguros",
+        "insurance",
+        "pagos",
+        "payments",
+    ),
+    "administración": (
+        "administración",
+        "administracion",
+        "government",
+        "gobierno",
+        "ministerio",
+        "ayuntamiento",
+        "municipal",
+        "sector público",
+        "sector publico",
+    ),
     "telecomunicaciones": ("telecom", "operador", "isp", "5g"),
-    "industria": ("industrial", "manufacturing", "fábrica", "fabrica", "ot ", "ics", "scada"),
-    "educación": ("universidad", "university", "educación", "educacion", "escuela", "school"),
+    "industria": (
+        "industrial",
+        "manufacturing",
+        "fábrica",
+        "fabrica",
+        "ot ",
+        "ics",
+        "scada",
+    ),
+    "educación": (
+        "universidad",
+        "university",
+        "educación",
+        "educacion",
+        "escuela",
+        "school",
+    ),
 }
 
-SPAIN_MARKERS = ("españa", "espana", "spain", "español", "espanol", "cataluña", "cataluna",
-                 "madrid", "barcelona", "valencia", "sevilla", "bilbao")
-EU_MARKERS = ("europa", "europe", "european union", "unión europea", "union europea",
-              "otan", "nato", "alemania", "germany", "francia", "france", "italia", "italy",
-              "polonia", "poland", "ucrania", "ukraine", "reino unido", "united kingdom",
-              "países bajos", "netherlands", "bélgica", "belgica", "belgium")
+SPAIN_MARKERS = (
+    "españa",
+    "espana",
+    "spain",
+    "español",
+    "espanol",
+    "cataluña",
+    "cataluna",
+    "madrid",
+    "barcelona",
+    "valencia",
+    "sevilla",
+    "bilbao",
+)
+EU_MARKERS = (
+    "europa",
+    "europe",
+    "european union",
+    "unión europea",
+    "union europea",
+    "otan",
+    "nato",
+    "alemania",
+    "germany",
+    "francia",
+    "france",
+    "italia",
+    "italy",
+    "polonia",
+    "poland",
+    "ucrania",
+    "ukraine",
+    "reino unido",
+    "united kingdom",
+    "países bajos",
+    "netherlands",
+    "bélgica",
+    "belgica",
+    "belgium",
+)
 
 CATEGORY_MARKERS = (
-    ("ransomware", ("ransomware", "extorsión", "extorsion", "double extortion", "leak site")),
-    ("vulnerabilidades explotadas", ("known exploited", "explotada activamente",
-                                     "actively exploited", "exploitation in the wild",
-                                     "zero-day", "0-day", "kev")),
-    ("ciberespionaje", ("espionaje", "espionage", "ciberespionaje", "intelligence collection")),
-    ("hacktivismo", ("hacktivis", "ddos", "denegación de servicio", "denegacion de servicio")),
-    ("brechas de datos", ("brecha de datos", "data breach", "filtración de datos",
-                          "filtracion de datos", "datos expuestos", "exposed data")),
-    ("geopolítica", ("geopol", "sanciones", "sanctions", "elecciones", "elections", "guerra", "war")),
-    ("actores y campañas", ("campaña", "campana", "campaign", "apt", "threat actor", "actor de amenazas")),
+    (
+        "ransomware",
+        ("ransomware", "extorsión", "extorsion", "double extortion", "leak site"),
+    ),
+    (
+        "vulnerabilidades explotadas",
+        (
+            "known exploited",
+            "explotada activamente",
+            "actively exploited",
+            "exploitation in the wild",
+            "zero-day",
+            "0-day",
+            "kev",
+        ),
+    ),
+    (
+        "ciberespionaje",
+        ("espionaje", "espionage", "ciberespionaje", "intelligence collection"),
+    ),
+    (
+        "hacktivismo",
+        ("hacktivis", "ddos", "denegación de servicio", "denegacion de servicio"),
+    ),
+    (
+        "brechas de datos",
+        (
+            "brecha de datos",
+            "data breach",
+            "filtración de datos",
+            "filtracion de datos",
+            "datos expuestos",
+            "exposed data",
+        ),
+    ),
+    (
+        "geopolítica",
+        (
+            "geopol",
+            "sanciones",
+            "sanctions",
+            "elecciones",
+            "elections",
+            "guerra",
+            "war",
+        ),
+    ),
+    (
+        "actores y campañas",
+        ("campaña", "campana", "campaign", "apt", "threat actor", "actor de amenazas"),
+    ),
 )
 
 
@@ -96,8 +283,11 @@ def detect_entities(text: str) -> dict[str, list[str]]:
     actors = [actor for actor in ACTORS if fold(actor) in folded]
     if actors:
         entities["actor"] = actors
-    sectors = [name for name, markers in SECTORS.items()
-               if any(fold(marker) in folded for marker in markers)]
+    sectors = [
+        name
+        for name, markers in SECTORS.items()
+        if any(fold(marker) in folded for marker in markers)
+    ]
     if sectors:
         entities["sector"] = sectors
     countries = []

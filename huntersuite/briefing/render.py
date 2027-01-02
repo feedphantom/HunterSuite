@@ -5,6 +5,7 @@ and labels, no hyphen lists, sources with dates, closing
 «Qué debería vigilar hoy». No LLM in this tranche: every sentence is
 built from collected fields, and missing data is stated, not invented.
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -71,7 +72,11 @@ def _targets(story: Story) -> str:
 def _actor_line(story: Story) -> str:
     if story.actor:
         names = ", ".join(
-            (source_by_id(item.source_id).name if source_by_id(item.source_id) else item.source_id)
+            (
+                source_by_id(item.source_id).name
+                if source_by_id(item.source_id)
+                else item.source_id
+            )
             for item in story.items
         )
         return f"{story.actor} (según {names}; confianza {story.confidence})"
@@ -99,7 +104,9 @@ def render_story(index: int, story: Story) -> str:
         f"**Objetivos:** {_targets(story)}",
     ]
     if techniques:
-        lines.append(f"**TTPs MITRE:** {', '.join(techniques)} (nombradas por la fuente)")
+        lines.append(
+            f"**TTPs MITRE:** {', '.join(techniques)} (nombradas por la fuente)"
+        )
     lines += [
         f"**Por qué importa:** {_why_it_matters(story)}",
         f"**Qué vigilar:** {_WATCH_BY_CATEGORY.get(story.category, _WATCH_BY_CATEGORY['general'])}.",
@@ -116,7 +123,9 @@ def render_briefing(briefing: Briefing) -> str:
         "",
     ]
     if not briefing.stories:
-        body = ["Sin historias en la ventana analizada. Revisar el estado de las fuentes."]
+        body = [
+            "Sin historias en la ventana analizada. Revisar el estado de las fuentes."
+        ]
     else:
         body = []
         for index, story in enumerate(briefing.stories, start=1):
@@ -131,8 +140,12 @@ def render_briefing(briefing: Briefing) -> str:
                 f"{_WATCH_BY_CATEGORY.get(story.category, _WATCH_BY_CATEGORY['general'])}."
             )
     else:
-        closing.append("• Que las fuentes vuelvan a responder y no se haya perdido ninguna historia.")
+        closing.append(
+            "• Que las fuentes vuelvan a responder y no se haya perdido ninguna historia."
+        )
     if briefing.failures:
         closing.append("")
-        closing.append("**Fuentes con fallo en esta ejecución:** " + " · ".join(briefing.failures))
+        closing.append(
+            "**Fuentes con fallo en esta ejecución:** " + " · ".join(briefing.failures)
+        )
     return "\n".join(header + body + closing).strip() + "\n"

@@ -3,6 +3,7 @@
 Merge keys, in order: shared CVE, or high title similarity. Sharing an
 actor alone never merges two stories (design section 3).
 """
+
 from __future__ import annotations
 
 import re
@@ -12,8 +13,27 @@ from .models import Item, Story
 from .normalize import fold
 
 _STOPWORDS = {
-    "the", "and", "for", "with", "from", "that", "this", "una", "uno", "los", "las",
-    "del", "para", "con", "por", "que", "sobre", "tras", "new", "nuevo", "nueva",
+    "the",
+    "and",
+    "for",
+    "with",
+    "from",
+    "that",
+    "this",
+    "una",
+    "uno",
+    "los",
+    "las",
+    "del",
+    "para",
+    "con",
+    "por",
+    "que",
+    "sobre",
+    "tras",
+    "new",
+    "nuevo",
+    "nueva",
 }
 
 
@@ -29,11 +49,12 @@ def _similar(left: Item, right: Item) -> bool:
         return True
     # Actor + target (sector or geography) is the design's second key;
     # actor alone is not enough.
-    shared_actor = set(left.entities.get("actor", [])) & set(right.entities.get("actor", []))
-    shared_target = (
-        (set(left.entities.get("sector", [])) & set(right.entities.get("sector", [])))
-        or (set(left.entities.get("geo", [])) & set(right.entities.get("geo", [])))
+    shared_actor = set(left.entities.get("actor", [])) & set(
+        right.entities.get("actor", [])
     )
+    shared_target = (
+        set(left.entities.get("sector", [])) & set(right.entities.get("sector", []))
+    ) or (set(left.entities.get("geo", [])) & set(right.entities.get("geo", [])))
     if shared_actor and shared_target:
         return True
     left_tokens = _title_tokens(left.title)

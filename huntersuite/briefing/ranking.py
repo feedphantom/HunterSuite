@@ -3,6 +3,7 @@
 Every point carries a human-readable reason so the reviewer can see why
 a story was proposed. The ranking proposes; the human disposes.
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -11,18 +12,46 @@ from .models import Story
 from .normalize import STATE_MARKERS, fold
 from .sources import source_by_id
 
-CRITICAL_SECTORS = {"salud", "energía", "agua", "transporte", "finanzas", "administración"}
+CRITICAL_SECTORS = {
+    "salud",
+    "energía",
+    "agua",
+    "transporte",
+    "finanzas",
+    "administración",
+}
 MARKETING_MARKERS = (
-    "webinar", "register now", "regístrate", "registrate", "whitepaper", "white paper",
-    "join us", "book a demo", "solicita una demo", "product launch", "lanzamiento de producto",
-    "now available", "ya disponible", "gartner", "magic quadrant",
+    "webinar",
+    "register now",
+    "regístrate",
+    "registrate",
+    "whitepaper",
+    "white paper",
+    "join us",
+    "book a demo",
+    "solicita una demo",
+    "product launch",
+    "lanzamiento de producto",
+    "now available",
+    "ya disponible",
+    "gartner",
+    "magic quadrant",
 )
-REPUBLICATION_MARKERS = ("actualización de", "actualizacion de", "republica", "updated:")
+REPUBLICATION_MARKERS = (
+    "actualización de",
+    "actualizacion de",
+    "republica",
+    "updated:",
+)
 
 
 def _story_text(story: Story) -> str:
-    return fold(" ".join([story.title, story.summary]
-                         + [item.title + " " + item.summary for item in story.items]))
+    return fold(
+        " ".join(
+            [story.title, story.summary]
+            + [item.title + " " + item.summary for item in story.items]
+        )
+    )
 
 
 def score_story(story: Story, now: datetime | None = None) -> Story:
@@ -92,7 +121,8 @@ def _confidence(story: Story, claim_only: bool) -> str:
     if claim_only:
         return "baja"
     official = any(
-        (source := source_by_id(item.source_id)) is not None and source.source_type == "oficial"
+        (source := source_by_id(item.source_id)) is not None
+        and source.source_type == "oficial"
         for item in story.items
     )
     if official or len(story.source_ids) >= 2:
@@ -105,14 +135,18 @@ def rank(stories: list[Story], now: datetime | None = None) -> list[Story]:
     return sorted(scored, key=lambda story: story.score, reverse=True)
 
 
-def select(stories: list[Story], minimum: int = 5, maximum: int = 8,
-           per_category: int = 2) -> list[Story]:
+def select(
+    stories: list[Story], minimum: int = 5, maximum: int = 8, per_category: int = 2
+) -> list[Story]:
     """Top stories with category diversity: first pass caps each category,
     second pass fills up to ``maximum``. Fewer than ``minimum`` available
     stories are all returned; nothing is invented to reach the minimum."""
     # Vendor marketing never enters the briefing, however quiet the day.
-    stories = [story for story in stories
-               if not any("-3 posible marketing" in reason for reason in story.reasons)]
+    stories = [
+        story
+        for story in stories
+        if not any("-3 posible marketing" in reason for reason in story.reasons)
+    ]
     selected: list[Story] = []
     counts: dict[str, int] = {}
     for story in stories:
