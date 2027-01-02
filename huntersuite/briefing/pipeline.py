@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+from .actors import enrich_story
 from .dedupe import dedupe
 from .ingest import Fetcher, ingest
 from .models import Briefing, Item
@@ -29,6 +30,8 @@ def build_briefing(
     since = moment - timedelta(hours=hours)
     windowed = [item for item in items if _in_window(item, since)]
     stories = select(rank(dedupe(windowed), moment))
+    for story in stories:
+        enrich_story(story)
     briefing = Briefing(
         date=moment.astimezone(UTC).strftime("%Y-%m-%d"),
         language="es",
@@ -51,9 +54,7 @@ def generate(
     profile: str = "personal",
 ) -> Briefing:
     moment = now or datetime.now(UTC)
-    items, failures = ingest(
-        enabled_sources(source_ids), fetcher=fetcher, captured_at=moment
-    )
+    items, failures = ingest(enabled_sources(source_ids), fetcher=fetcher, captured_at=moment)
     for item in items:
         store.save_item(item)
     store.connection.commit()

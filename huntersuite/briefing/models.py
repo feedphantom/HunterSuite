@@ -48,6 +48,7 @@ class Story:
     entities: dict[str, list[str]] = field(default_factory=dict)
     actor: str = ""
     confidence: str = "media"
+    context: dict = field(default_factory=dict)
     id: int | None = None
 
     @property

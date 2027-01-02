@@ -9,6 +9,20 @@ See `RELEASING.md` for how a release is cut.
 
 ### Added
 
+- CTI briefing generator, week 2: panel review view in HunterSuite
+  («Briefing CTI» section: filter by status, move stories up/down,
+  discard/restore, edit Markdown, draft -> reviewed -> published,
+  download md/html/pdf; published briefings are read-only and
+  reordering regenerates the text), local APTHunter-style actor
+  context (aliases, habitual sectors, well-known techniques, MITRE
+  group id where certain; historical context only, never automatic
+  attribution), md/html/pdf export of reviewed/published briefings
+  (printable HTML plus a stdlib-only A4 PDF writer; no new dependency)
+  and documented systemd timer/cron examples for scheduled draft
+  generation (nothing is scheduled by the suite itself). Compatible
+  SQLite migration for week-1 databases (`stories.context_json`,
+  `briefing_stories.excluded`). Offline tests with fixtures.
+
 - CTI briefing generator, week-1 MVP (`huntersuite/briefing/`, docs in
   `docs/briefing.md`): curated catalogue of 20 public sources with type,
   language and terms (sources without a public RSS/API and the
