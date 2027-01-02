@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .models import Briefing, Item, Source, Story
+from .render import render_briefing
 from .sources import catalog
 
 STATUSES = ("draft", "reviewed", "published")
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS stories (
     entities_json TEXT NOT NULL,
     actor TEXT NOT NULL,
     confidence TEXT NOT NULL,
+    context_json TEXT NOT NULL DEFAULT '{}',
     created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS briefings (
@@ -72,6 +74,7 @@ CREATE TABLE IF NOT EXISTS briefing_stories (
     briefing_id INTEGER NOT NULL REFERENCES briefings(id),
     story_id INTEGER NOT NULL REFERENCES stories(id),
     position INTEGER NOT NULL,
+    excluded INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (briefing_id, story_id)
 );
 CREATE TABLE IF NOT EXISTS citations (
@@ -97,6 +100,15 @@ def _iso(moment: datetime | None) -> str | None:
     return moment.astimezone(UTC).isoformat() if moment else None
 
 
+def _parse_iso(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        return None
+
+
 class BriefingStore:
     def __init__(self, path: Path | str | None = None):
         self.path = Path(path) if path else default_db_path()
@@ -105,8 +117,18 @@ class BriefingStore:
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
         self.connection.executescript(_SCHEMA)
+        self._migrate()
         self._sync_sources(catalog())
         self.connection.commit()
+
+    def _migrate(self) -> None:
+        """Compatible migrations for week-1 databases."""
+        story_cols = {r[1] for r in self.connection.execute("PRAGMA table_info(stories)")}
+        if "context_json" not in story_cols:
+            self.connection.execute("ALTER TABLE stories ADD COLUMN context_json TEXT NOT NULL DEFAULT '{}'")
+        link_cols = {r[1] for r in self.connection.execute("PRAGMA table_info(briefing_stories)")}
+        if "excluded" not in link_cols:
+            self.connection.execute("ALTER TABLE briefing_stories ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0")
 
     def close(self) -> None:
         self.connection.close()
@@ -178,8 +200,8 @@ class BriefingStore:
         cursor = self.connection.execute(
             """
             INSERT INTO stories (title, summary, category, score, reasons_json,
-                                 entities_json, actor, confidence, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                 entities_json, actor, confidence, context_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 story.title,
@@ -190,6 +212,7 @@ class BriefingStore:
                 json.dumps(story.entities, ensure_ascii=False),
                 story.actor,
                 story.confidence,
+                json.dumps(story.context, ensure_ascii=False),
                 _iso(datetime.now(UTC)),
             ),
         )
@@ -242,19 +265,19 @@ class BriefingStore:
         self.connection.commit()
         return briefing.id
 
-    def list_briefings(self, limit: int = 20) -> list[sqlite3.Row]:
-        return list(
-            self.connection.execute(
-                "SELECT id, date, language, status, profile, created_at FROM briefings "
-                "ORDER BY id DESC LIMIT ?",
-                (limit,),
-            )
-        )
+    def list_briefings(self, limit: int = 20, status: str | None = None) -> list[sqlite3.Row]:
+        if status is not None and status not in STATUSES:
+            raise ValueError(f"Estado no válido: {status}")
+        query = "SELECT id, date, language, status, profile, created_at FROM briefings "
+        params: tuple = ()
+        if status:
+            query += "WHERE status = ? "
+            params = (status,)
+        query += "ORDER BY id DESC LIMIT ?"
+        return list(self.connection.execute(query, (*params, limit)))
 
     def get_briefing(self, briefing_id: int) -> sqlite3.Row | None:
-        return self.connection.execute(
-            "SELECT * FROM briefings WHERE id = ?", (briefing_id,)
-        ).fetchone()
+        return self.connection.execute("SELECT * FROM briefings WHERE id = ?", (briefing_id,)).fetchone()
 
     def set_status(self, briefing_id: int, status: str) -> None:
         if status not in STATUSES:
@@ -270,3 +293,140 @@ class BriefingStore:
             (status, _iso(datetime.now(UTC)), briefing_id),
         )
         self.connection.commit()
+
+    # -- Week 2: human review -------------------------------------------
+
+    def briefing_stories(self, briefing_id: int) -> list[sqlite3.Row]:
+        return list(
+            self.connection.execute(
+                """
+                SELECT bs.story_id, bs.position, bs.excluded, s.title,
+                       s.category, s.score, s.actor, s.confidence,
+                       s.reasons_json, s.context_json
+                FROM briefing_stories bs JOIN stories s ON s.id = bs.story_id
+                WHERE bs.briefing_id = ? ORDER BY bs.position
+                """,
+                (briefing_id,),
+            )
+        )
+
+    def _require_editable(self, briefing_id: int) -> sqlite3.Row:
+        row = self.get_briefing(briefing_id)
+        if row is None:
+            raise ValueError(f"Briefing no encontrado: {briefing_id}")
+        if row["status"] == "published":
+            raise ValueError("Un briefing publicado no se puede editar")
+        return row
+
+    def update_markdown(self, briefing_id: int, markdown: str) -> None:
+        self._require_editable(briefing_id)
+        if not markdown.strip():
+            raise ValueError("El texto del briefing no puede quedar vacío")
+        self.connection.execute(
+            "UPDATE briefings SET markdown = ?, updated_at = ? WHERE id = ?",
+            (markdown, _iso(datetime.now(UTC)), briefing_id),
+        )
+        self.connection.commit()
+
+    def move_story(self, briefing_id: int, story_id: int, direction: int) -> None:
+        """Swap a story with its neighbour (direction -1 up, +1 down)."""
+        self._require_editable(briefing_id)
+        rows = self.briefing_stories(briefing_id)
+        ids = [r["story_id"] for r in rows]
+        if story_id not in ids:
+            raise ValueError(f"Historia no encontrada en el briefing: {story_id}")
+        index = ids.index(story_id)
+        target = index + (1 if direction > 0 else -1)
+        if target < 0 or target >= len(ids):
+            return
+        ids[index], ids[target] = ids[target], ids[index]
+        for position, sid in enumerate(ids, start=1):
+            self.connection.execute(
+                "UPDATE briefing_stories SET position = ? WHERE briefing_id = ? AND story_id = ?",
+                (position, briefing_id, sid),
+            )
+        self.connection.commit()
+        self.rerender(briefing_id)
+
+    def set_story_excluded(self, briefing_id: int, story_id: int, excluded: bool) -> None:
+        self._require_editable(briefing_id)
+        cursor = self.connection.execute(
+            "UPDATE briefing_stories SET excluded = ? WHERE briefing_id = ? AND story_id = ?",
+            (int(excluded), briefing_id, story_id),
+        )
+        if cursor.rowcount == 0:
+            raise ValueError(f"Historia no encontrada en el briefing: {story_id}")
+        self.connection.commit()
+        self.rerender(briefing_id)
+
+    def _load_briefing(self, briefing_id: int) -> Briefing:
+        row = self.get_briefing(briefing_id)
+        if row is None:
+            raise ValueError(f"Briefing no encontrado: {briefing_id}")
+        stories: list[Story] = []
+        for link in self.briefing_stories(briefing_id):
+            if link["excluded"]:
+                continue
+            srow = self.connection.execute("SELECT * FROM stories WHERE id = ?", (link["story_id"],)).fetchone()
+            items = []
+            for cit in self.connection.execute(
+                """
+                SELECT c.source_id, c.url, c.published_at, c.captured_at,
+                       i.title, i.summary, i.category, i.entities_json
+                FROM citations c LEFT JOIN items i ON i.id = c.item_id
+                WHERE c.story_id = ? ORDER BY c.id
+                """,
+                (link["story_id"],),
+            ):
+                items.append(
+                    Item(
+                        source_id=cit["source_id"],
+                        title=cit["title"] or srow["title"],
+                        url=cit["url"],
+                        summary=cit["summary"] or "",
+                        published_at=_parse_iso(cit["published_at"]),
+                        captured_at=_parse_iso(cit["captured_at"]),
+                        entities=json.loads(cit["entities_json"] or "{}"),
+                        category=cit["category"] or srow["category"],
+                    )
+                )
+            stories.append(
+                Story(
+                    title=srow["title"],
+                    summary=srow["summary"],
+                    category=srow["category"],
+                    items=items,
+                    score=srow["score"],
+                    reasons=json.loads(srow["reasons_json"]),
+                    entities=json.loads(srow["entities_json"]),
+                    actor=srow["actor"],
+                    confidence=srow["confidence"],
+                    context=json.loads(srow["context_json"] or "{}"),
+                    id=srow["id"],
+                )
+            )
+        return Briefing(
+            date=row["date"],
+            language=row["language"],
+            status=row["status"],
+            markdown=row["markdown"],
+            profile=row["profile"],
+            stories=stories,
+            failures=json.loads(row["failures_json"]),
+            id=row["id"],
+        )
+
+    def rerender(self, briefing_id: int) -> str:
+        """Regenerate markdown from stored stories (order/exclusions).
+
+        This overwrites manual text edits; the panel warns about it.
+        """
+        self._require_editable(briefing_id)
+        briefing = self._load_briefing(briefing_id)
+        briefing.markdown = render_briefing(briefing)
+        self.connection.execute(
+            "UPDATE briefings SET markdown = ?, updated_at = ? WHERE id = ?",
+            (briefing.markdown, _iso(datetime.now(UTC)), briefing_id),
+        )
+        self.connection.commit()
+        return briefing.markdown

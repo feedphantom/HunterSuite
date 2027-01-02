@@ -72,11 +72,7 @@ def _targets(story: Story) -> str:
 def _actor_line(story: Story) -> str:
     if story.actor:
         names = ", ".join(
-            (
-                source_by_id(item.source_id).name
-                if source_by_id(item.source_id)
-                else item.source_id
-            )
+            (source_by_id(item.source_id).name if source_by_id(item.source_id) else item.source_id)
             for item in story.items
         )
         return f"{story.actor} (según {names}; confianza {story.confidence})"
@@ -104,9 +100,24 @@ def render_story(index: int, story: Story) -> str:
         f"**Objetivos:** {_targets(story)}",
     ]
     if techniques:
-        lines.append(
-            f"**TTPs MITRE:** {', '.join(techniques)} (nombradas por la fuente)"
-        )
+        lines.append(f"**TTPs MITRE:** {', '.join(techniques)} (nombradas por la fuente)")
+    if story.context:
+        ctx = story.context
+        bits = []
+        if ctx.get("aliases"):
+            bits.append("alias: " + ", ".join(ctx["aliases"]))
+        if ctx.get("sectors"):
+            bits.append("sectores habituales: " + ", ".join(ctx["sectors"]))
+        if ctx.get("techniques"):
+            bits.append("técnicas conocidas: " + ", ".join(ctx["techniques"]))
+        if ctx.get("mitre_group"):
+            bits.append("grupo MITRE " + ctx["mitre_group"])
+        if bits:
+            lines.append(
+                "**Contexto APTHunter:** "
+                + "; ".join(bits)
+                + ". Contexto histórico del actor, no atribución de esta historia."
+            )
     lines += [
         f"**Por qué importa:** {_why_it_matters(story)}",
         f"**Qué vigilar:** {_WATCH_BY_CATEGORY.get(story.category, _WATCH_BY_CATEGORY['general'])}.",
@@ -123,9 +134,7 @@ def render_briefing(briefing: Briefing) -> str:
         "",
     ]
     if not briefing.stories:
-        body = [
-            "Sin historias en la ventana analizada. Revisar el estado de las fuentes."
-        ]
+        body = ["Sin historias en la ventana analizada. Revisar el estado de las fuentes."]
     else:
         body = []
         for index, story in enumerate(briefing.stories, start=1):
@@ -140,12 +149,8 @@ def render_briefing(briefing: Briefing) -> str:
                 f"{_WATCH_BY_CATEGORY.get(story.category, _WATCH_BY_CATEGORY['general'])}."
             )
     else:
-        closing.append(
-            "• Que las fuentes vuelvan a responder y no se haya perdido ninguna historia."
-        )
+        closing.append("• Que las fuentes vuelvan a responder y no se haya perdido ninguna historia.")
     if briefing.failures:
         closing.append("")
-        closing.append(
-            "**Fuentes con fallo en esta ejecución:** " + " · ".join(briefing.failures)
-        )
+        closing.append("**Fuentes con fallo en esta ejecución:** " + " · ".join(briefing.failures))
     return "\n".join(header + body + closing).strip() + "\n"
