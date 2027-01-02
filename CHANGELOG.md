@@ -7,6 +7,25 @@ See `RELEASING.md` for how a release is cut.
 
 ## [Unreleased]
 
+### Added
+
+- CTI briefing generator, week-1 MVP (`huntersuite/briefing/`, docs in
+  `docs/briefing.md`): curated catalogue of 20 public sources with type,
+  language and terms (sources without a public RSS/API and the
+  consult-only brechas.es MCP stay disabled with the reason recorded),
+  per-source ingestion with isolated failures (RSS/Atom, CISA KEV JSON,
+  ransomware.live claims labelled unconfirmed), normalization (CVE,
+  MITRE techniques named by the source, actors, sectors, Spain/Europe
+  geography), deduplication (shared CVE, actor+target, title
+  similarity; never actor alone), explainable ranking, diverse
+  selection of 5-8 stories, deterministic Spanish template rendering
+  and a local SQLite archive (`sources`, `items`, `stories`,
+  `briefings`, `briefing_stories`, `citations`) with
+  draft/reviewed/published states. CLI:
+  `python -m huntersuite.briefing {fuentes,generar,listar,ver,estado}`.
+  No LLM, no customer frontend, no multi-user; briefings are born as
+  drafts and need human review. Offline tests with fixtures.
+
 ### Fixed
 
 - Changelog check: corrected the grep pattern so added `Unreleased`
